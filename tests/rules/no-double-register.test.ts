@@ -84,6 +84,21 @@ ruleTester.run("no-double-register", rule, {
         }
       `,
     },
+    {
+      name: "mutated register alias is skipped conservatively",
+      code: `
+        import { useController, useForm } from "react-hook-form";
+
+        function Example() {
+          const { register } = useForm();
+          const { field } = useController({ name: "email" });
+          const reg = register("email");
+          reg.onChange = customOnChange;
+
+          return <input {...field} {...reg} />;
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -152,6 +167,38 @@ ruleTester.run("no-double-register", rule, {
         }
       `,
       errors: [{ messageId: "avoidDoubleRegister" }],
+      output: null,
+    },
+    {
+      name: "stable register alias combined with Controller field",
+      code: `
+        import { createFormControl, useController } from "react-hook-form";
+
+        const form = createFormControl({ defaultValues: { email: "" } });
+
+        function Example() {
+          const { field } = useController({ control: form.control, name: "email" });
+          const reg = form.register("email");
+
+          return <input {...field} {...reg} />;
+        }
+      `,
+      errors: [{ messageId: "avoidDoubleRegister" }],
+      output: null,
+    },
+    {
+      name: "multiple register spreads on the same element",
+      code: `
+        import { useForm } from "react-hook-form";
+
+        function Example() {
+          const { register } = useForm();
+          const secondary = register("backup");
+
+          return <input {...register("email")} {...secondary} />;
+        }
+      `,
+      errors: [{ messageId: "duplicateRegister" }],
       output: null,
     },
   ],

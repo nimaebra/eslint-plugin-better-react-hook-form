@@ -78,8 +78,7 @@ export default createRule<[], "duplicateFieldArray">({
         }
         const name = ast.objectProperty(code, options, "name");
         const control = ast.objectProperty(code, options, "control");
-        if (!name.known || !name.value || !control.known || !control.value)
-          return;
+        if (!name.known || !name.value || !control.known) return;
         const value = ast.valueExpression(code, name.value);
         const fieldName =
           value.type === "Literal" && typeof value.value === "string"
@@ -87,16 +86,21 @@ export default createRule<[], "duplicateFieldArray">({
             : value.type === "TemplateLiteral" && value.expressions.length === 0
               ? value.quasis[0].value.cooked
               : null;
-        const binding = ast.origin(code, control.value);
-        if (
-          fieldName === null ||
-          !ast.isHook(binding, ["useForm", "useFormContext"], ["control"])
-        )
-          return;
+        if (fieldName === null) return;
+        const isImplicitControl =
+          !control.value || ast.isUndefined(code, control.value);
+        let controlKey: TSESTree.Node;
+        if (isImplicitControl) {
+          controlKey = body;
+        } else {
+          const binding = ast.origin(code, control.value!);
+          if (!ast.isFormMethod(binding, "control")) return;
+          controlKey = binding.call!;
+        }
         let controls = instances.get(body);
         if (!controls) instances.set(body, (controls = new Map()));
-        let names = controls.get(binding.call!);
-        if (!names) controls.set(binding.call!, (names = new Set()));
+        let names = controls.get(controlKey);
+        if (!names) controls.set(controlKey, (names = new Set()));
         if (names.has(fieldName))
           context.report({
             node,

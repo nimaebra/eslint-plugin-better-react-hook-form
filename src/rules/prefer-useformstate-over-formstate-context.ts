@@ -32,6 +32,10 @@ export default createRule<[], "preferUseFormState">({
       "validatingFields",
     ]);
     function checkPattern(pattern: TSESTree.Node, path: string[]) {
+      if (pattern.type === "AssignmentPattern") {
+        checkPattern(pattern.left, path);
+        return;
+      }
       if (pattern.type !== "ObjectPattern") return;
       for (const prop of pattern.properties) {
         if (prop.type !== "Property") continue;

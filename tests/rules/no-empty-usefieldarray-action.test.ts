@@ -64,6 +64,18 @@ ruleTester.run("no-empty-usefieldarray-action", rule, {
         }
       `,
     },
+    {
+      name: "replace with empty array clears field array",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { replace } = useFieldArray({ name: "contacts" });
+
+          replace([]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -186,6 +198,70 @@ ruleTester.run("no-empty-usefieldarray-action", rule, {
           const { append } = useFieldArray<FormValues>({ name: "contacts" });
 
           append({} as FormValues["contacts"][number]);
+        }
+      `,
+      errors: [
+        {
+          data: {
+            action: "append",
+          },
+          messageId: "provideNonEmptyValue",
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "replace with empty object",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { replace } = useFieldArray({ name: "contacts" });
+
+          replace({});
+        }
+      `,
+      errors: [
+        {
+          data: {
+            action: "replace",
+          },
+          messageId: "provideNonEmptyValue",
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "append sparse array hole",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          append([,]);
+        }
+      `,
+      errors: [
+        {
+          data: {
+            action: "append",
+          },
+          messageId: "provideNonEmptyValue",
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "append spread of empty object",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+          const emptyRow = {};
+
+          append({ ...emptyRow });
         }
       `,
       errors: [

@@ -24,27 +24,39 @@ export default createRule<[], "avoidWholeMethodsObject">({
     return {
       CallExpression(node) {
         const hook = ast.origin(code, node.callee);
+        const depsIndex =
+          hook?.source === "react" && !hook.call && !hook.path.length
+            ? hook.name === "useImperativeHandle"
+              ? 2
+              : [
+                    "useEffect",
+                    "useLayoutEffect",
+                    "useInsertionEffect",
+                    "useMemo",
+                    "useCallback",
+                  ].includes(hook.name)
+                ? 1
+                : -1
+            : -1;
+        if (depsIndex === -1) return;
         if (
-          hook?.source !== "react" ||
-          hook.call ||
-          hook.path.length ||
-          !["useEffect", "useLayoutEffect", "useMemo", "useCallback"].includes(
-            hook.name,
-          )
+          node.arguments
+            .slice(0, depsIndex)
+            .some((arg) => arg.type === "SpreadElement")
         )
           return;
-        if (node.arguments[0]?.type === "SpreadElement") return;
-        const deps = node.arguments[1];
+        const deps = node.arguments[depsIndex];
         if (deps?.type !== "ArrayExpression") return;
         for (const item of deps.elements) {
+          const element = item ? ast.unwrap(item) : null;
           if (
-            item?.type === "Identifier" &&
-            ast.isHook(ast.origin(code, item), ["useForm", "useFormContext"])
+            element?.type === "Identifier" &&
+            ast.isHook(ast.origin(code, element), ["useForm", "useFormContext"])
           ) {
             context.report({
-              node: item,
+              node: element,
               messageId: "avoidWholeMethodsObject",
-              data: { name: item.name, hook: hook.name },
+              data: { name: element.name, hook: hook!.name },
             });
           }
         }

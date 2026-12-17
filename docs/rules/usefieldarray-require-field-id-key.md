@@ -34,9 +34,21 @@ const rows = fields.map((field) => <input key={field.id} />);
 
 If you configure `keyName: "rowKey"` in v7, use `field.rowKey` as the key.
 
+Valid edge case:
+
+```tsx
+import { useFieldArray, useForm } from "react-hook-form";
+
+const { control } = useForm({ defaultValues: { users: [{ name: "Ada" }] } });
+const { fields } = useFieldArray({ control, name: "users" });
+const rows = fields
+  .filter(Boolean)
+  .map((field) => <input key={`user-${field.id}`} />);
+```
+
 ## Limitations and fixes
 
-Checks direct map callbacks, returned JSX elements/fragments, missing or proven undefined keys, member key reads, and destructured callback parameters. Unknown keyName values or spread-provided keys are skipped. Tracking stops after mutations through local member/destructuring aliases. Chained transformations and custom row render helpers are not inferred. The default is field.id in v7; v8 field.key is not supported. No automatic fix changes component identity.
+Checks direct `.map()` and `.flatMap()` callbacks (including row-preserving `.filter()`, `.slice()`, `.toSorted()`, and `.toReversed()` chains), returned JSX elements/fragments across conditionals, logical expressions, `switch`, and `try`/`catch`/`finally` blocks, missing or proven undefined keys, index keys (including templates and concatenations), member key reads, and destructured callback parameters. Unknown `keyName` values, spread-provided keys, and dynamic key helpers are skipped. Tracking stops after mutations through local member/destructuring aliases. The default is `field.id` in v7; v8 replaces `id` with `key` and removes `keyName`. No automatic fix changes component identity.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

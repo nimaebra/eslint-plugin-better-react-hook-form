@@ -30,9 +30,18 @@ const { setValue } = useForm();
 const clearEmail = () => setValue("email", "");
 ```
 
+Valid edge case:
+
+```tsx
+import { createFormControl } from "react-hook-form";
+
+const form = createFormControl({ defaultValues: { count: 0 } });
+const resetCount = () => form.setValue("count", 0);
+```
+
 ## Limitations and fixes
 
-Reports missing second arguments, unshadowed global `undefined`, `void 0`, and immutable aliases proven to contain either value. Resolves `setValue` from `useForm` and `useFormContext`, including named/namespace imports, destructuring, member calls, and stable local aliases.
+Reports missing second arguments, unshadowed global `undefined`, `void` literal expressions, and immutable aliases proven to contain either value. Resolves `setValue` from `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`), including named/namespace imports, destructuring, member calls, and stable local aliases.
 
 Allows `null`, `false`, zero, and empty strings. Values imported from other files, unknown runtime values, custom hook wrappers, reassigned methods, and spreads that make the value's argument position uncertain are skipped. It does not inspect nested properties for undefined values or resolve `.call`/`.apply` invocations.
 

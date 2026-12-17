@@ -50,9 +50,20 @@ function Form() {
 }
 ```
 
+Valid edge case:
+
+```tsx
+import { useForm } from "react-hook-form";
+
+function Form() {
+  const { watch } = useForm();
+  return watch(["firstName", "lastName"]);
+}
+```
+
 ## Limitations and fixes
 
-Only inline functions or locally proven function references are reported. Imported callbacks with unknown values are skipped. Migration changes arguments and the cleanup return shape; there is no automatic fix.
+Reports `watch(callback)` on `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`) when the callback is an inline function, locally declared function, `useCallback`, or `.bind` wrapper. Imported callbacks with unknown values are skipped. `subscribe()` arrived in React Hook Form `7.55.0`, and `watch(callback)` is removed in v8. Migration changes arguments and the cleanup return shape; there is no automatic fix.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

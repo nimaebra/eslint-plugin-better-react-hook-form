@@ -1,173 +1,22 @@
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
+import {
+  bindingPath,
+  outerExpression,
+  propertyName,
+  unwrap,
+  variableAt,
+  type SourceCode,
+} from "./ast.js";
+import { isStable } from "./stability.js";
 
-type SourceCode = TSESLint.SourceCode;
+export { bindingPath, propertyName, unwrap, variableAt } from "./ast.js";
+export { isStable } from "./stability.js";
+
 export interface Origin {
   source: string;
   name: string;
   call?: TSESTree.CallExpression | TSESTree.JSXOpeningElement;
   path: string[];
-}
-
-export function unwrap(node: TSESTree.Node): TSESTree.Node {
-  while (
-    node.type === "TSAsExpression" ||
-    node.type === "TSTypeAssertion" ||
-    node.type === "TSNonNullExpression" ||
-    node.type === "TSSatisfiesExpression" ||
-    node.type === "ChainExpression"
-  )
-    node = node.expression;
-  return node;
-}
-
-export function propertyName(
-  node: TSESTree.Node,
-  computed = false,
-): string | null {
-  if (
-    !computed &&
-    (node.type === "Identifier" || node.type === "JSXIdentifier")
-  )
-    return node.name;
-  if (node.type === "Literal" && typeof node.value === "string")
-    return node.value;
-  return null;
-}
-
-export function variableAt(
-  code: SourceCode,
-  node: TSESTree.Node,
-  name: string,
-): TSESLint.Scope.Variable | null {
-  let scope: TSESLint.Scope.Scope | null = code.getScope(node);
-  while (scope) {
-    const variable = scope.set.get(name);
-    if (variable) return variable;
-    scope = scope.upper;
-  }
-  return null;
-}
-
-/** Include assertions and optional-chain wrappers when walking out from a reference. */
-function outerExpression(node: TSESTree.Node): TSESTree.Node {
-  while (node.parent && unwrap(node.parent) === unwrap(node))
-    node = node.parent;
-  return node;
-}
-
-const mutators = {
-  Object: new Set([
-    "assign",
-    "defineProperty",
-    "defineProperties",
-    "setPrototypeOf",
-  ]),
-  Reflect: new Set([
-    "set",
-    "defineProperty",
-    "deleteProperty",
-    "setPrototypeOf",
-  ]),
-};
-
-function isMutationTarget(code: SourceCode, node: TSESTree.Node): boolean {
-  const call = node.parent;
-  if (call?.type !== "CallExpression" || call.arguments[0] !== node)
-    return false;
-  const callee = unwrap(call.callee);
-  if (callee.type !== "MemberExpression") return false;
-  const object = unwrap(callee.object);
-  const method = propertyName(callee.property, callee.computed);
-  return (
-    object.type === "Identifier" &&
-    (object.name === "Object" || object.name === "Reflect") &&
-    method !== null &&
-    mutators[object.name].has(method) &&
-    !variableAt(code, object, object.name)?.defs.length
-  );
-}
-
-function isWritten(code: SourceCode, node: TSESTree.Node): boolean {
-  let current = node;
-  for (;;) {
-    current = outerExpression(current);
-    const parent = current.parent;
-    if (
-      (parent?.type === "MemberExpression" && parent.object === current) ||
-      (parent?.type === "AssignmentPattern" && parent.left === current) ||
-      (parent?.type === "RestElement" && parent.argument === current) ||
-      parent?.type === "ArrayPattern" ||
-      parent?.type === "ObjectPattern"
-    ) {
-      current = parent;
-      continue;
-    }
-    if (
-      parent?.type === "Property" &&
-      parent.value === current &&
-      parent.parent.type === "ObjectPattern"
-    ) {
-      current = parent.parent;
-      continue;
-    }
-    return (
-      isMutationTarget(code, current) ||
-      ((parent?.type === "AssignmentExpression" ||
-        parent?.type === "ForInStatement" ||
-        parent?.type === "ForOfStatement") &&
-        parent.left === current) ||
-      (parent?.type === "UpdateExpression" && parent.argument === current) ||
-      (parent?.type === "UnaryExpression" &&
-        parent.operator === "delete" &&
-        parent.argument === current)
-    );
-  }
-}
-
-export function isStable(
-  code: SourceCode,
-  variable: TSESLint.Scope.Variable,
-  seen = new Set<TSESLint.Scope.Variable>(),
-): boolean {
-  if (variable.defs.length > 1) return false;
-  if (seen.has(variable)) return true;
-  const nextSeen = new Set(seen).add(variable);
-  return !variable.references.some((ref) => {
-    if ((ref.isWrite() && !ref.init) || isWritten(code, ref.identifier))
-      return true;
-    let reference = outerExpression(ref.identifier);
-    while (
-      reference.parent?.type === "MemberExpression" &&
-      reference.parent.object === reference
-    )
-      reference = outerExpression(reference.parent);
-    const parent = reference.parent;
-    if (parent?.type === "VariableDeclarator" && parent.init === reference) {
-      return code
-        .getDeclaredVariables(parent)
-        .some(
-          (alias) =>
-            bindingPath(parent.id, alias.name) !== null &&
-            !isStable(code, alias, nextSeen),
-        );
-    }
-    return false;
-  });
-}
-
-export function bindingPath(
-  pattern: TSESTree.Node,
-  name: string,
-): string[] | null {
-  if (pattern.type === "Identifier") return pattern.name === name ? [] : null;
-  if (pattern.type !== "ObjectPattern") return null;
-  for (const prop of pattern.properties) {
-    if (prop.type !== "Property") continue;
-    const key = propertyName(prop.key, prop.computed);
-    const rest = bindingPath(prop.value, name);
-    if (key !== null && rest !== null) return [key, ...rest];
-  }
-  return null;
 }
 
 /** Resolve lexical bindings, never spelling alone. Unknown writes or defaults stop resolution. */
@@ -286,6 +135,19 @@ export function isHook(
   );
 }
 
+export function isFormMethod(
+  result: Origin | null,
+  method: string,
+  includeCreateFormControl = true,
+): result is Origin {
+  return (
+    isHook(result, ["useForm", "useFormContext"], [method]) ||
+    (includeCreateFormControl &&
+      (isHook(result, ["createFormControl"], [method]) ||
+        isHook(result, ["createFormControl"], ["formControl", method])))
+  );
+}
+
 /** Follow immutable value aliases without evaluating code. */
 export function valueExpression(
   code: SourceCode,
@@ -315,8 +177,7 @@ export function isUndefined(code: SourceCode, node: TSESTree.Node): boolean {
       !variableAt(code, node, node.name)?.defs.length) ||
     (node.type === "UnaryExpression" &&
       node.operator === "void" &&
-      node.argument.type === "Literal" &&
-      node.argument.value === 0)
+      node.argument.type === "Literal")
   );
 }
 
@@ -385,11 +246,42 @@ export function jsxProperty(
   return result;
 }
 
-export function isFunction(code: SourceCode, node: TSESTree.Node): boolean {
+const builtinConverters = new Set([
+  "Number",
+  "String",
+  "Boolean",
+  "BigInt",
+  "parseInt",
+  "parseFloat",
+]);
+
+export function isFunction(
+  code: SourceCode,
+  node: TSESTree.Node,
+  seen = new Set<TSESTree.Node>(),
+): boolean {
   const value = valueExpression(code, node);
-  return (
+  if (seen.has(value)) return false;
+  if (
     value.type === "ArrowFunctionExpression" ||
     value.type === "FunctionExpression" ||
     value.type === "FunctionDeclaration"
-  );
+  )
+    return true;
+  if (
+    value.type === "Identifier" &&
+    builtinConverters.has(value.name) &&
+    !variableAt(code, value, value.name)?.defs.length
+  )
+    return true;
+  if (value.type === "CallExpression") {
+    if (isImport(code, value.callee, "react", "useCallback")) return true;
+    const callee = unwrap(value.callee);
+    if (
+      callee.type === "MemberExpression" &&
+      propertyName(callee.property, callee.computed) === "bind"
+    )
+      return isFunction(code, callee.object, new Set(seen).add(value));
+  }
+  return false;
 }

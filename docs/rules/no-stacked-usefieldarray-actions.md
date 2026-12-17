@@ -38,9 +38,23 @@ function handleRemove() {
 }
 ```
 
+Valid edge case:
+
+```tsx
+import { useFieldArray } from "react-hook-form";
+
+const { append } = useFieldArray({ name: "users" });
+async function addSequentially(users: Array<{ name: string }>) {
+  for (const user of users) {
+    await Promise.resolve();
+    append(user);
+  }
+}
+```
+
 ## Limitations and fixes
 
-Only consecutive direct action-call statements on the same hook instance are grouped. Independent arrays are tracked separately. Other statements, await boundaries, and separate blocks stop grouping. This intentionally conservative rule does not model runtime scheduling. No automatic sequencing change is safe.
+Groups synchronous calls on the same `useFieldArray` hook instance in the same block across benign intervening statements (such as logging or local variable declarations), and flags unconditional synchronous `append`/`prepend` calls inside loops (`for`, `for..of`, `for..in`, `while`, `do..while`, and `.forEach()`). Independent arrays, conditional branches, `await`/`yield` boundaries, early exits, and separate blocks stop grouping. No automatic sequencing change is safe.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

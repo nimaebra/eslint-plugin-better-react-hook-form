@@ -73,6 +73,18 @@ ruleTester.run("prefer-useformstate-over-formstate-context", rule, {
         }
       `,
     },
+    {
+      name: "uninitialized variable declarator is ignored",
+      code: `
+        import { useFormContext } from "react-hook-form";
+
+        function Example() {
+          let state;
+          state = useFormContext();
+          return state.formState.errors;
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -197,6 +209,27 @@ ruleTester.run("prefer-useformstate-over-formstate-context", rule, {
         {
           data: {
             name: "touchedFields",
+          },
+          messageId: "preferUseFormState",
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "AssignmentPattern default inside formState destructuring",
+      code: `
+        import { useFormContext } from "react-hook-form";
+
+        function Example() {
+          const { formState: { errors = {} } = {} } = useFormContext();
+
+          return errors;
+        }
+      `,
+      errors: [
+        {
+          data: {
+            name: "errors",
           },
           messageId: "preferUseFormState",
         },
