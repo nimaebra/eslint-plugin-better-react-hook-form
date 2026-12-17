@@ -4,7 +4,7 @@ export default defineConfig({
   dts: true,
   entry: ["src/index.ts"],
   tsconfig: "tsconfig.build.json",
-  external: ["@typescript-eslint/utils", "eslint", "react-hook-form"],
+  external: ["eslint", "react-hook-form"],
   format: ["esm", "cjs"],
   sourcemap: true,
   splitting: false,
