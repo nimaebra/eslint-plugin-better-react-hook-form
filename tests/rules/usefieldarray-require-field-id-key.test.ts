@@ -75,6 +75,56 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
     },
+    {
+      name: "template literal containing field.id is valid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ prefix }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.filter(Boolean).map((field) => (
+            <input key={\`\${prefix}-\${field.id}\`} />
+          ));
+        }
+      `,
+    },
+    {
+      name: "logical expression returning field.id keyed element is valid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ visible }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.flatMap((field) => visible && <input key={field.id} />);
+        }
+      `,
+    },
+    {
+      name: "nullish coalescing fallback with field.id is valid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ fallback }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.toReversed().map((field) => fallback ?? <input key={field.id} />);
+        }
+      `,
+    },
+    {
+      name: "concat breaks row-preserving chain conservatively",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.concat([]).map((field, index) => <input key={index} />);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -131,6 +181,75 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           return fieldArray.fields.map((row) => {
             return <input key={row.name} />;
           });
+        }
+      `,
+      errors: [{ messageId: "useFieldIdKey" }],
+      output: null,
+    },
+    {
+      name: "template literal interpolating index is invalid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={\`row-\${index}\`} />);
+        }
+      `,
+      errors: [{ messageId: "useFieldIdKey" }],
+      output: null,
+    },
+    {
+      name: "string concatenation with index and field.id is invalid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => (
+            <input key={"row-" + index + "-" + field.id} />
+          ));
+        }
+      `,
+      errors: [{ messageId: "useFieldIdKey" }],
+      output: null,
+    },
+    {
+      name: "filtered flatMap with switch/try and non-id template is invalid",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ mode }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.filter(Boolean).flatMap((field) => {
+            try {
+              switch (mode) {
+                case "a":
+                  return <input key={\`row-\${field.email}\`} />;
+                default:
+                  return <input key={field.id} />;
+              }
+            } catch {
+              return null;
+            }
+          });
+        }
+      `,
+      errors: [{ messageId: "useFieldIdKey" }],
+      output: null,
+    },
+    {
+      name: "logical OR branch missing key is reported",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ fallback }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => fallback || <input />);
         }
       `,
       errors: [{ messageId: "useFieldIdKey" }],

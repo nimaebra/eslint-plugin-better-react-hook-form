@@ -2,6 +2,15 @@ import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
 
+const ROW_PRESERVING_METHODS = new Set([
+  "filter",
+  "slice",
+  "toSorted",
+  "toReversed",
+]);
+
+const CALLBACK_METHODS = new Set(["map", "flatMap"]);
+
 export default createRule<[], "useFieldIdKey">({
   name: "usefieldarray-require-field-id-key",
   meta: {
@@ -21,6 +30,7 @@ export default createRule<[], "useFieldIdKey">({
   defaultOptions: [],
   create(context) {
     const code = context.sourceCode;
+
     function roots(
       node: TSESTree.Node,
     ): Array<TSESTree.JSXElement | TSESTree.JSXFragment> {
@@ -29,8 +39,13 @@ export default createRule<[], "useFieldIdKey">({
         return [node];
       if (node.type === "ConditionalExpression")
         return [...roots(node.consequent), ...roots(node.alternate)];
+      if (node.type === "LogicalExpression") {
+        if (node.operator === "&&") return roots(node.right);
+        return [...roots(node.left), ...roots(node.right)];
+      }
       return [];
     }
+
     function returns(
       node: TSESTree.Node,
     ): Array<TSESTree.JSXElement | TSESTree.JSXFragment> {
@@ -42,17 +57,36 @@ export default createRule<[], "useFieldIdKey">({
           ...returns(node.consequent),
           ...(node.alternate ? returns(node.alternate) : []),
         ];
+      if (node.type === "SwitchStatement")
+        return node.cases.flatMap((c) => c.consequent.flatMap(returns));
+      if (node.type === "TryStatement")
+        return [
+          ...returns(node.block),
+          ...(node.handler ? returns(node.handler.body) : []),
+          ...(node.finalizer ? returns(node.finalizer) : []),
+        ];
       return [];
     }
+
+    function resolveFieldsOrigin(expr: TSESTree.Node) {
+      let current = ast.unwrap(expr);
+      while (current.type === "CallExpression") {
+        const callee = ast.unwrap(current.callee);
+        if (callee.type !== "MemberExpression") break;
+        const method = ast.propertyName(callee.property, callee.computed);
+        if (!method || !ROW_PRESERVING_METHODS.has(method)) break;
+        current = ast.unwrap(callee.object);
+      }
+      return ast.origin(code, current);
+    }
+
     return {
       CallExpression(node) {
         const member = ast.unwrap(node.callee);
-        if (
-          member.type !== "MemberExpression" ||
-          ast.propertyName(member.property, member.computed) !== "map"
-        )
-          return;
-        const fields = ast.origin(code, member.object);
+        if (member.type !== "MemberExpression") return;
+        const method = ast.propertyName(member.property, member.computed);
+        if (!method || !CALLBACK_METHODS.has(method)) return;
+        const fields = resolveFieldsOrigin(member.object);
         if (
           !ast.isHook(fields, ["useFieldArray"], ["fields"]) ||
           fields.call?.type !== "CallExpression"
@@ -86,6 +120,7 @@ export default createRule<[], "useFieldIdKey">({
           callback.body.type === "BlockStatement"
             ? returns(callback.body)
             : roots(callback.body);
+
         function keyPath(
           input: TSESTree.Node,
           seen = new Set<TSESTree.Node>(),
@@ -101,7 +136,7 @@ export default createRule<[], "useFieldIdKey">({
           if (value.type !== "Identifier") return null;
           const variable = ast.variableAt(code, value, value.name);
           if (!variable || !ast.isStable(code, variable)) return null;
-          const def = variable?.defs[0];
+          const def = variable.defs[0];
           if (def?.type === "Parameter" && def.node === callback)
             return ast.bindingPath(param, value.name);
           if (def?.type === "Variable" && def.node.init) {
@@ -111,17 +146,16 @@ export default createRule<[], "useFieldIdKey">({
           }
           return null;
         }
-        function incorrectKey(input: TSESTree.Node): boolean {
-          if (ast.isUndefined(code, input)) return true;
-          const path = keyPath(input);
-          if (path) return path.length !== 1 || path[0] !== key;
+
+        function usesIndex(
+          input: TSESTree.Node,
+          seen = new Set<TSESTree.Node>(),
+        ): boolean {
+          if (indexParam?.type !== "Identifier") return false;
           const value = ast.valueExpression(code, input);
-          if (value.type === "Literal") return true;
-          // The second map parameter is an index, even when aliased.
-          if (
-            value.type === "Identifier" &&
-            indexParam?.type === "Identifier"
-          ) {
+          if (seen.has(value)) return false;
+          const nextSeen = new Set(seen).add(value);
+          if (value.type === "Identifier") {
             const variable = ast.variableAt(code, value, value.name);
             return (
               !!variable &&
@@ -129,8 +163,43 @@ export default createRule<[], "useFieldIdKey">({
               variable === ast.variableAt(code, indexParam, indexParam.name)
             );
           }
+          if (value.type === "TemplateLiteral")
+            return value.expressions.some((expr) => usesIndex(expr, nextSeen));
+          if (value.type === "BinaryExpression" && value.operator === "+")
+            return (
+              usesIndex(value.left, nextSeen) ||
+              usesIndex(value.right, nextSeen)
+            );
           return false;
         }
+
+        function isStaticOrNonKeyExpression(
+          input: TSESTree.Node,
+          seen = new Set<TSESTree.Node>(),
+        ): boolean {
+          if (ast.isUndefined(code, input)) return true;
+          const path = keyPath(input);
+          if (path) return path.length !== 1 || path[0] !== key;
+          const value = ast.valueExpression(code, input);
+          if (seen.has(value)) return false;
+          const nextSeen = new Set(seen).add(value);
+          if (value.type === "Literal") return true;
+          if (value.type === "TemplateLiteral")
+            return value.expressions.every((expr) =>
+              isStaticOrNonKeyExpression(expr, nextSeen),
+            );
+          if (value.type === "BinaryExpression" && value.operator === "+")
+            return (
+              isStaticOrNonKeyExpression(value.left, nextSeen) &&
+              isStaticOrNonKeyExpression(value.right, nextSeen)
+            );
+          return false;
+        }
+
+        function incorrectKey(input: TSESTree.Node): boolean {
+          return usesIndex(input) || isStaticOrNonKeyExpression(input);
+        }
+
         for (const element of elements) {
           if (element.type === "JSXFragment") {
             context.report({

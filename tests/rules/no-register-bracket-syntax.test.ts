@@ -52,6 +52,33 @@ ruleTester.run("no-register-bracket-syntax", rule, {
         register("users[0].name");
       `,
     },
+    {
+      name: "spread or missing register argument is skipped",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        register();
+        register(...args);
+      `,
+    },
+    {
+      name: "non-bracket static template literal is valid",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        register(\`users.0.name\`);
+      `,
+    },
+    {
+      name: "reassigned path variable is skipped",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        let path = "users[0].name";
+        path = "users.0.name";
+        register(path);
+      `,
+    },
   ],
   invalid: [
     {
@@ -151,6 +178,81 @@ ruleTester.run("no-register-bracket-syntax", rule, {
         "  return <input {...register(`users[${0}].name`)} />;",
         "}",
       ].join("\n"),
+      errors: [
+        {
+          messageId: "avoidBracketSyntax",
+          suggestions: [
+            {
+              messageId: "replaceWithDotSyntax",
+              output: [
+                'import { useForm } from "react-hook-form";',
+                "",
+                "function Example() {",
+                "  const { register } = useForm();",
+                "",
+                "  return <input {...register(`users.${0}.name`)} />;",
+                "}",
+              ].join("\n"),
+            },
+          ],
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "no-substitution template literal is autofixed",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        register(\`users[0]['name']\`);
+      `,
+      errors: [{ messageId: "avoidBracketSyntax" }],
+      output: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        register(\`users.0.name\`);
+      `,
+    },
+    {
+      name: "dynamic template with quoted property dot has no suggestion",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        const idx = 0;
+        register(\`users[\${idx}]['a.b']\`);
+      `,
+      errors: [{ messageId: "avoidBracketSyntax" }],
+      output: null,
+    },
+    {
+      name: "immutable local path alias is reported without autofix",
+      code: `
+        import { createFormControl } from "react-hook-form";
+        const form = createFormControl();
+        const path = "users[0].name";
+        form.register(path);
+      `,
+      errors: [{ messageId: "avoidBracketSyntax" }],
+      output: null,
+    },
+    {
+      name: "unfixable static template with quoted dot is reported without autofix",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        register(\`users['a.b']\`);
+      `,
+      errors: [{ messageId: "avoidBracketSyntax" }],
+      output: null,
+    },
+    {
+      name: "immutable local template alias is reported without autofix",
+      code: `
+        import { useForm } from "react-hook-form";
+        const { register } = useForm();
+        const path = \`users[0].name\`;
+        register(path);
+      `,
       errors: [{ messageId: "avoidBracketSyntax" }],
       output: null,
     },

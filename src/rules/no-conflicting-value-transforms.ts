@@ -23,13 +23,7 @@ export default createRule<[], "conflictingTransforms">({
 
     return {
       CallExpression(node) {
-        if (
-          !ast.isHook(
-            ast.origin(code, node.callee),
-            ["useForm", "useFormContext"],
-            ["register"],
-          )
-        )
+        if (!ast.isFormMethod(ast.origin(code, node.callee), "register"))
           return;
         if (
           node.arguments

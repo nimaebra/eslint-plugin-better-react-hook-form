@@ -105,5 +105,39 @@ ruleTester.run("no-deprecated-watch-callback", rule, {
       errors: [{ messageId: "useSubscribeInstead" }],
       output: null,
     },
+    {
+      name: "createFormControl watch with useCallback",
+      code: `
+        import { useCallback } from "react";
+        import { createFormControl } from "react-hook-form";
+
+        const form = createFormControl();
+
+        function Example() {
+          const cb = useCallback(() => undefined, []);
+
+          form.formControl.watch(cb);
+        }
+      `,
+      errors: [{ messageId: "useSubscribeInstead" }],
+      output: null,
+    },
+    {
+      name: "watch with bound callback",
+      code: `
+        import { useForm } from "react-hook-form";
+
+        function Example() {
+          const { watch } = useForm();
+          function handleChange() {
+            return undefined;
+          }
+
+          watch(handleChange.bind(null));
+        }
+      `,
+      errors: [{ messageId: "useSubscribeInstead" }],
+      output: null,
+    },
   ],
 });

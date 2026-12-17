@@ -22,11 +22,7 @@ export default createRule<[], "undefinedValue">({
     return {
       CallExpression(node) {
         if (
-          !ast.isHook(
-            ast.origin(code, node.callee),
-            ["useForm", "useFormContext"],
-            ["setValue"],
-          ) ||
+          !ast.isFormMethod(ast.origin(code, node.callee), "setValue") ||
           node.arguments.slice(0, 2).some((arg) => arg.type === "SpreadElement")
         )
           return;

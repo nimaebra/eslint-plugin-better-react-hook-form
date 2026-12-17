@@ -42,6 +42,7 @@ tester.run("no-undefined-set-value", rule, {
       "setValue('name',void 0);",
       "const empty=undefined;const alias=empty;setValue('name',alias);",
       "setValue('name',undefined,...options);",
+      "setValue('name',void '');",
     ].map((body) => ({
       code: wrap(body),
       errors: [{ messageId: "undefinedValue" as const }],
@@ -59,6 +60,11 @@ tester.run("no-undefined-set-value", rule, {
     },
     {
       code: `import {useForm} from 'react-hook-form';useForm()['setValue']('name',undefined);`,
+      errors: [{ messageId: "undefinedValue" }],
+      output: null,
+    },
+    {
+      code: `import {createFormControl} from 'react-hook-form';const form=createFormControl();form.setValue('name',undefined);`,
       errors: [{ messageId: "undefinedValue" }],
       output: null,
     },

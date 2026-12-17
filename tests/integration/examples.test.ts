@@ -137,12 +137,12 @@ describe("published rule documentation examples", () => {
       const { readFileSync } = await import("node:fs");
       const markdown = readFileSync(`docs/rules/${name}.md`, "utf8");
       const examples = [
-        ...markdown.matchAll(/(Incorrect|Correct):\n\n```tsx\n([\s\S]*?)```/g),
+        ...markdown.matchAll(
+          /(Incorrect|Correct|Valid edge case):\n\n```tsx\n([\s\S]*?)```/g,
+        ),
       ];
-      expect(examples.map((example) => example[1])).toEqual([
-        "Incorrect",
-        "Correct",
-      ]);
+      expect(examples.some((example) => example[1] === "Incorrect")).toBe(true);
+      expect(examples.some((example) => example[1] === "Correct")).toBe(true);
       const id = `better-react-hook-form/${name}`;
       const eslint = new ESLint({
         overrideConfigFile: true,

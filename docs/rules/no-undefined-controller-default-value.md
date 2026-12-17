@@ -41,9 +41,25 @@ const input = (
 );
 ```
 
+Valid edge case:
+
+```tsx
+import { useController, useForm } from "react-hook-form";
+
+function EmailField() {
+  const { control } = useForm({ defaultValues: { email: "" } });
+  const { field } = useController({
+    control,
+    name: "email",
+    defaultValue: null,
+  });
+  return <input {...field} value={field.value ?? ""} />;
+}
+```
+
 ## Limitations and fixes
 
-Reports proven undefined and void 0 defaults on imported Controller/useController, including immutable aliases and statically known spreads. Shadowed undefined values and unknown later overrides are respected. Omitted defaults, null, and empty strings are allowed. There is no automatic replacement because the correct default depends on the field.
+Reports proven `undefined` and `void` literal defaults on imported `Controller`/`useController`, including immutable aliases and statically known spreads. Shadowed `undefined` values and unknown later overrides are respected. Omitted defaults, `null`, and empty strings are allowed. There is no automatic replacement because the correct default depends on the field.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

@@ -51,6 +51,28 @@ function Forms() {
 }
 ```
 
+Valid edge case:
+
+```tsx
+import { FormProvider, useForm } from "react-hook-form";
+
+function Forms({
+  FormProvider: CustomProvider,
+}: {
+  FormProvider?: typeof FormProvider;
+}) {
+  const account = useForm();
+  const Fallback = CustomProvider ?? FormProvider;
+  return (
+    <FormProvider {...account}>
+      <Fallback {...account}>
+        <input />
+      </Fallback>
+    </FormProvider>
+  );
+}
+```
+
 ## Limitations and fixes
 
 Checks lexically nested, proven RHF providers. Providers hidden in other components are not inferred. For deliberately independent nested contexts, disable this rule locally. No structural automatic fix is offered.

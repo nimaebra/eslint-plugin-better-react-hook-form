@@ -31,9 +31,18 @@ const { control } = useFormContext();
 const { errors } = useFormState({ control });
 ```
 
+Valid edge case:
+
+```tsx
+import { useFormContext } from "react-hook-form";
+
+const { formState } = useFormContext();
+const count = formState.submitCount;
+```
+
 ## Limitations and fixes
 
-Checks errors, dirtyFields, isDirty, isValid, isValidating, touchedFields, and validatingFields from proven useFormContext origins. Other slices remain outside this initial check. This is advice rather than evidence of universally invalid code. No hook insertion or import automatic fix is offered.
+Checks `errors`, `dirtyFields`, `isDirty`, `isValid`, `isValidating`, `touchedFields`, and `validatingFields` from proven `useFormContext` origins, including `AssignmentPattern` destructuring defaults (for example, `formState: { errors = {} } = {}`). Other slices remain outside this initial check. This is advice rather than evidence of universally invalid code. No hook insertion or import automatic fix is offered.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

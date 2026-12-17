@@ -81,6 +81,76 @@ ruleTester.run("no-stacked-usefieldarray-actions", rule, {
         }
       `,
     },
+    {
+      name: "async loop with await is skipped",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          async function load(items) {
+            for (const item of items) {
+              await save(item);
+              append(item);
+            }
+          }
+
+          return load;
+        }
+      `,
+    },
+    {
+      name: "conditional append inside loop is skipped",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          function load(items) {
+            items.forEach((item) => {
+              if (item.active) {
+                append(item);
+              }
+            });
+          }
+
+          return load;
+        }
+      `,
+    },
+    {
+      name: "forEach with await inside block is skipped",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          function load(items) {
+            items.forEach(async (item) => {
+              await save(item);
+              append(item);
+            });
+          }
+
+          return load;
+        }
+      `,
+    },
+    {
+      name: "forEach with non-function argument is skipped",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "contacts" });
+          const cb = (x) => append(x);
+          [1, 2].forEach(cb);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -138,6 +208,100 @@ ruleTester.run("no-stacked-usefieldarray-actions", rule, {
           };
 
           return <button type="button" onClick={handleClick} />;
+        }
+      `,
+      errors: [{ messageId: "avoidStackingActions" }],
+      output: null,
+    },
+    {
+      name: "non-adjacent synchronous actions separated by logging",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append, remove } = useFieldArray({ name: "contacts" });
+
+          const handleClick = () => {
+            append({ email: "hello@example.com" });
+            const nextIndex = 0;
+            console.log(nextIndex);
+            remove(nextIndex);
+          };
+
+          return <button type="button" onClick={handleClick} />;
+        }
+      `,
+      errors: [{ messageId: "avoidStackingActions" }],
+      output: null,
+    },
+    {
+      name: "synchronous forEach loop calling append",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ items }) {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          return (
+            <button
+              type="button"
+              onClick={() => items.forEach((item) => append(item))}
+            />
+          );
+        }
+      `,
+      errors: [{ messageId: "avoidStackingActions" }],
+      output: null,
+    },
+    {
+      name: "synchronous for-of loop calling prepend",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ items }) {
+          const { prepend } = useFieldArray({ name: "contacts" });
+
+          function addAll() {
+            for (const item of items) {
+              prepend(item);
+            }
+          }
+
+          return addAll;
+        }
+      `,
+      errors: [{ messageId: "avoidStackingActions" }],
+      output: null,
+    },
+    {
+      name: "forEach block body calling append",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ items }) {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          function addAll() {
+            items.forEach((item) => {
+              append(item);
+            });
+          }
+
+          return addAll;
+        }
+      `,
+      errors: [{ messageId: "avoidStackingActions" }],
+      output: null,
+    },
+    {
+      name: "single-statement for loop calling append",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ items }) {
+          const { append } = useFieldArray({ name: "contacts" });
+
+          for (const item of items) append(item);
         }
       `,
       errors: [{ messageId: "avoidStackingActions" }],

@@ -94,5 +94,20 @@ tester.run("no-duplicate-usefieldarray", rule, {
       errors: [error],
       output: null,
     },
+    {
+      code: `import {useFieldArray} from 'react-hook-form';function Example(){useFieldArray({name:'items'});useFieldArray({name:'items'});}`,
+      errors: [error],
+      output: null,
+    },
+    {
+      code: `import {useFieldArray} from 'react-hook-form';function Example(){useFieldArray({control:undefined,name:'items'});useFieldArray({name:'items'});}`,
+      errors: [error],
+      output: null,
+    },
+    {
+      code: `import {createFormControl,useFieldArray} from 'react-hook-form';const form=createFormControl();function Example(){useFieldArray({control:form.control,name:'items'});useFieldArray({control:form.formControl.control,name:'items'});}`,
+      errors: [error],
+      output: null,
+    },
   ],
 });

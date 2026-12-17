@@ -48,6 +48,32 @@ ruleTester.run("no-form-methods-object-in-deps", rule, {
         }
       `,
     },
+    {
+      code: `
+        import { useEffect } from "react";
+        import { createFormControl } from "react-hook-form";
+
+        const form = createFormControl();
+
+        function Example() {
+          useEffect(() => {
+            form.reset();
+          }, [form]);
+        }
+      `,
+    },
+    {
+      code: `
+        import { useImperativeHandle } from "react";
+        import { useForm } from "react-hook-form";
+
+        function Example({ ref }) {
+          const methods = useForm();
+
+          useImperativeHandle(ref, ...args, [methods]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -109,6 +135,50 @@ ruleTester.run("no-form-methods-object-in-deps", rule, {
         {
           data: {
             hook: "useMemo",
+            name: "methods",
+          },
+          messageId: "avoidWholeMethodsObject",
+        },
+      ],
+    },
+    {
+      code: `
+        import { useInsertionEffect } from "react";
+        import { useForm } from "react-hook-form";
+
+        function Example() {
+          const methods = useForm();
+
+          useInsertionEffect(() => {
+            methods.reset();
+          }, [methods as any]);
+        }
+      `,
+      errors: [
+        {
+          data: {
+            hook: "useInsertionEffect",
+            name: "methods",
+          },
+          messageId: "avoidWholeMethodsObject",
+        },
+      ],
+    },
+    {
+      code: `
+        import { useImperativeHandle } from "react";
+        import { useForm } from "react-hook-form";
+
+        function Example({ ref }) {
+          const methods = useForm();
+
+          useImperativeHandle(ref, () => ({ submit: methods.handleSubmit }), [methods!]);
+        }
+      `,
+      errors: [
+        {
+          data: {
+            hook: "useImperativeHandle",
             name: "methods",
           },
           messageId: "avoidWholeMethodsObject",

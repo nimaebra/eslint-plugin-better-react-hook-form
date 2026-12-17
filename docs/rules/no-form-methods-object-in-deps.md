@@ -32,9 +32,21 @@ const { reset } = useForm();
 useEffect(() => reset(), [reset]);
 ```
 
+Valid edge case:
+
+```tsx
+import { useEffect } from "react";
+import { useForm } from "react-hook-form";
+
+const { formState } = useForm();
+useEffect(() => {
+  console.log(formState.isDirty);
+}, [formState]);
+```
+
 ## Limitations and fixes
 
-Checks imported useEffect, useLayoutEffect, useMemo, and useCallback, including React namespace/default members and aliases. The separate formState object is a valid dependency. Unrelated hooks and spread arguments that obscure the dependency-array position are ignored. No automatic fix rewrites closures or dependency lists.
+Checks imported `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useMemo`, `useCallback`, and `useImperativeHandle`, including React namespace/default members, aliases, and TypeScript assertions on array items. The separate `formState` object and module-level `createFormControl()` objects are valid dependencies. Unrelated hooks and spread arguments that obscure the dependency-array position are ignored. No automatic fix rewrites closures or dependency lists.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

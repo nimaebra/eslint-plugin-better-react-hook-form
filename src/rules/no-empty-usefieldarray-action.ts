@@ -28,12 +28,24 @@ export default createRule<[], "provideNonEmptyValue">({
       const value = ast.valueExpression(code, node);
       if (seen.has(value)) return false;
       const nextSeen = new Set(seen).add(value);
+      if (value.type === "ObjectExpression") {
+        if (value.properties.length === 0) return true;
+        return value.properties.every(
+          (prop) =>
+            prop.type === "SpreadElement" &&
+            ast.valueExpression(code, prop.argument).type ===
+              "ObjectExpression" &&
+            empty(prop.argument, nextSeen),
+        );
+      }
+      if (value.type === "ArrayExpression") {
+        return value.elements.some(
+          (item) => item === null || empty(item, nextSeen),
+        );
+      }
       return (
         ast.isUndefined(code, value) ||
-        (value.type === "Literal" && value.value === null) ||
-        (value.type === "ObjectExpression" && value.properties.length === 0) ||
-        (value.type === "ArrayExpression" &&
-          value.elements.some((item) => item && empty(item, nextSeen)))
+        (value.type === "Literal" && value.value === null)
       );
     }
     return {
@@ -42,7 +54,7 @@ export default createRule<[], "provideNonEmptyValue">({
         if (
           !binding ||
           binding.path.length !== 1 ||
-          !["append", "prepend", "insert", "update"].includes(
+          !["append", "prepend", "insert", "update", "replace"].includes(
             binding.path[0],
           ) ||
           !ast.isHook({ ...binding, path: [] }, ["useFieldArray"])

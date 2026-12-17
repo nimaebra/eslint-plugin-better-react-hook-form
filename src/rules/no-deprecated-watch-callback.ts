@@ -23,14 +23,7 @@ export default createRule<[], "useSubscribeInstead">({
 
     return {
       CallExpression(node) {
-        if (
-          !ast.isHook(
-            ast.origin(code, node.callee),
-            ["useForm", "useFormContext"],
-            ["watch"],
-          )
-        )
-          return;
+        if (!ast.isFormMethod(ast.origin(code, node.callee), "watch")) return;
         const callback = node.arguments[0];
         if (callback && ast.isFunction(code, callback))
           context.report({ node: callback, messageId: "useSubscribeInstead" });

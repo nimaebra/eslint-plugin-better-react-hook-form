@@ -32,9 +32,20 @@ const { field } = useController({ control, name: "email" });
 const input = <input {...field} />;
 ```
 
+Valid edge case:
+
+```tsx
+import { useController, useForm } from "react-hook-form";
+
+const { control, register } = useForm({ defaultValues: { email: "" } });
+const { field } = useController({ control, name: "email" });
+const primary = <input {...field} />;
+const secondary = <input {...register("backupEmail")} />;
+```
+
 ## Limitations and fixes
 
-Checks proven full field and direct register-call spreads on the same element, including effective Controller render parameters. Render props overwritten by later props or unknown spreads are skipped. Aliases of register-call results, partial props, and custom wrappers are not inferred. No automatic fix chooses which registration to retain.
+Checks proven full `field` and `register()` spreads (including stable local aliases and `createFormControl` calls) on the same element, including effective `Controller` render parameters, as well as multiple `register()` spreads on one element. Mutated `register()` aliases, render props overwritten by later props or unknown spreads, partial props, and custom wrappers are skipped. No automatic fix chooses which registration to retain.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

@@ -30,9 +30,18 @@ const array = useFieldArray({ name: "users" });
 array.append({ name: "Ada" });
 ```
 
+Valid edge case:
+
+```tsx
+import { useFieldArray } from "react-hook-form";
+
+const { replace } = useFieldArray({ name: "users" });
+replace([]);
+```
+
 ## Limitations and fixes
 
-Reports missing payloads, explicit undefined/null, empty row objects, and literal arrays containing empty rows. Supports member calls and immutable aliases. Unknown payload shapes, spreads, and required row properties are not inferred. Empty batch arrays are not prohibited. RHF v8 payload semantics are outside this rule’s supported range.
+Applies to `append`, `prepend`, `insert`, `update`, and `replace`. Reports missing payloads, explicit `undefined`/`null`, empty row objects (including `{ ...{} }`), sparse array holes (`[,]`), and literal arrays containing empty rows. Supports member calls and immutable aliases. Empty `replace([])` / batch arrays and unknown payload shapes or spreads (`{ ...row }`) are allowed. RHF v8 primitive field-array payload semantics are outside this rule’s supported range.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

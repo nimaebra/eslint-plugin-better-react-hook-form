@@ -2,7 +2,7 @@ import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
 
-export default createRule<[], "avoidDoubleRegister">({
+export default createRule<[], "avoidDoubleRegister" | "duplicateRegister">({
   name: "no-double-register",
   meta: {
     type: "problem",
@@ -16,6 +16,8 @@ export default createRule<[], "avoidDoubleRegister">({
     messages: {
       avoidDoubleRegister:
         "Do not combine register() with useController() or Controller field props on the same element.",
+      duplicateRegister:
+        "Do not spread multiple register() calls on the same element.",
     },
   },
   defaultOptions: [],
@@ -35,23 +37,28 @@ export default createRule<[], "avoidDoubleRegister">({
             ["field"],
           ),
         );
-        if (!field) return;
-        const register = spreads.find((attr) => {
-          const value = ast.unwrap(attr.argument);
+        const registerSpreads = spreads.filter((attr) => {
+          const value = ast.valueExpression(code, attr.argument);
           return (
             value.type === "CallExpression" &&
-            ast.isHook(
-              ast.origin(code, value.callee),
-              ["useForm", "useFormContext"],
-              ["register"],
-            )
+            ast.isFormMethod(ast.origin(code, value.callee), "register")
           );
         });
-        if (register)
+        if (field) {
+          for (const register of registerSpreads) {
+            context.report({
+              node: register.argument,
+              messageId: "avoidDoubleRegister",
+            });
+          }
+          return;
+        }
+        for (const register of registerSpreads.slice(1)) {
           context.report({
             node: register.argument,
-            messageId: "avoidDoubleRegister",
+            messageId: "duplicateRegister",
           });
+        }
       },
     };
   },

@@ -52,9 +52,27 @@ function EmailField() {
 }
 ```
 
+Valid edge case:
+
+```tsx
+import { useController, useForm } from "react-hook-form";
+
+function EmailField() {
+  const { control } = useForm({ defaultValues: { email: "" } });
+  const { field } = useController({ control, name: "email" });
+
+  return (
+    <input
+      {...field}
+      onChange={(event) => field.onChange(event.target.value)}
+    />
+  );
+}
+```
+
 ## Limitations and fixes
 
-Reports a missing first argument, unshadowed global `undefined`, `void 0`, and immutable aliases proven undefined. Resolves `field.onChange` from `useController` and direct, effective `Controller` render callbacks, including field/handler destructuring and stable aliases. Unknown later render-prop overrides stop tracking.
+Reports a missing first argument, unshadowed global `undefined`, `void` literal expressions, and immutable aliases proven undefined. Resolves `field.onChange` from `useController` and direct, effective `Controller` render callbacks, including field/handler destructuring and stable aliases. Unknown later render-prop overrides stop tracking.
 
 Ordinary `onChange` functions, event objects, `null`, `false`, zero, and empty strings are allowed. It does not inspect `event.target.value`, infer whether runtime expressions return undefined, analyze custom component wrappers such as shadcn `FormField`, or track separately declared render callbacks. Uncertain spreads, shadowed bindings, and reassigned fields/handlers are skipped.
 
