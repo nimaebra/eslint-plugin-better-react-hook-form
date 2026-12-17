@@ -1,4 +1,3 @@
-import { ASTUtils } from "@typescript-eslint/utils";
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 type SourceCode = TSESLint.SourceCode;
@@ -39,8 +38,14 @@ export function variableAt(
   code: SourceCode,
   node: TSESTree.Node,
   name: string,
-) {
-  return ASTUtils.findVariable(code.getScope(node), name);
+): TSESLint.Scope.Variable | null {
+  let scope: TSESLint.Scope.Scope | null = code.getScope(node);
+  while (scope) {
+    const variable = scope.set.get(name);
+    if (variable) return variable;
+    scope = scope.upper;
+  }
+  return null;
 }
 
 /** Include assertions and optional-chain wrappers when walking out from a reference. */

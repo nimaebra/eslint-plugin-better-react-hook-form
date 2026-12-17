@@ -105,7 +105,7 @@ try {
       : [`react-hook-form@${rhfVersion}`, "react@^19"]),
     `typescript@${typescriptVersion}`,
     "@types/node@20.11.30",
-    "@typescript-eslint/parser@^8.72.0",
+    "@typescript-eslint/parser@^8.76.0",
   ]);
   copyFileSync(
     join(root, "examples/rule-cases.json"),
