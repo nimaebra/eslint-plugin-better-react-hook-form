@@ -326,4 +326,60 @@ describe("bindings and static-value helpers", () => {
     expect(res.jsxC.known).toBe(true);
     expect((res.jsxC.value as TSESTree.Literal).value).toBe(4);
   });
+
+  it("evaluates staticString, isEffectHook, and resolveFieldsOrigin", () => {
+    const res = analyze(
+      `
+        import React, { useEffect, useState } from "react";
+        import { useFieldArray } from "react-hook-form";
+        const name = "items";
+        const tmpl = \`users\`;
+        const dyn = \`users.\${id}\`;
+        const { fields } = useFieldArray({ name });
+        useEffect(() => {}, []);
+        React.useLayoutEffect(() => {}, []);
+        useState(0);
+        fields.filter(Boolean).slice(0).toSorted().toReversed();
+        fields.concat([]);
+        check(name, tmpl, dyn, 42);
+      `,
+      (code, program) => {
+        const eff1 = (program.body[6] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        const eff2 = (program.body[7] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        const st = (program.body[8] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        const chained = (program.body[9] as TSESTree.ExpressionStatement)
+          .expression;
+        const broken = (program.body[10] as TSESTree.ExpressionStatement)
+          .expression;
+        const call = lastCall(program);
+        return {
+          eff1: ast.isEffectHook(code, eff1.callee),
+          eff2: ast.isEffectHook(code, eff2.callee),
+          st: ast.isEffectHook(code, st.callee),
+          chained: ast.isHook(
+            ast.resolveFieldsOrigin(code, chained),
+            ["useFieldArray"],
+            ["fields"],
+          ),
+          broken: ast.resolveFieldsOrigin(code, broken),
+          strings: [
+            ast.staticString(code, undefined),
+            ...call.arguments.map((arg) => ast.staticString(code, arg)),
+          ],
+        };
+      },
+    );
+
+    expect(res).toEqual({
+      eff1: true,
+      eff2: true,
+      st: false,
+      chained: true,
+      broken: null,
+      strings: [null, "items", "users", null, null],
+    });
+  });
 });

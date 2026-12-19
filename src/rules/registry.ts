@@ -13,6 +13,18 @@ import noUndefinedControllerDefaultValue from "./no-undefined-controller-default
 import noUndefinedSetValue from "./no-undefined-set-value.js";
 import noUndefinedControllerOnChange from "./no-undefined-controller-on-change.js";
 import noDuplicateUsefieldarray from "./no-duplicate-usefieldarray.js";
+import noDiscardedHandleSubmit from "./no-discarded-handle-submit.js";
+import noUnsubscribedSubscribe from "./no-unsubscribed-subscribe.js";
+import noUnawaitedTrigger from "./no-unawaited-trigger.js";
+import noUnsupportedControllerRules from "./no-unsupported-controller-rules.js";
+import noConflictingFormValidation from "./no-conflicting-form-validation.js";
+import noConditionalFormstateRead from "./no-conditional-formstate-read.js";
+import noShouldUnregisterInFieldArray from "./no-should-unregister-in-field-array.js";
+import noResetInSubmitHandler from "./no-reset-in-submit-handler.js";
+import noRegisterRulesWithResolver from "./no-register-rules-with-resolver.js";
+import noFormMutationDuringRender from "./no-form-mutation-during-render.js";
+import noBareWatch from "./no-bare-watch.js";
+import noInlineResolverSchema from "./no-inline-resolver-schema.js";
 
 export const ruleRegistry: readonly RuleRegistryEntry[] = [
   {
@@ -72,6 +84,30 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
     rule: noUndefinedControllerOnChange,
   },
   { name: "no-duplicate-usefieldarray", rule: noDuplicateUsefieldarray },
+  { name: "no-discarded-handle-submit", rule: noDiscardedHandleSubmit },
+  { name: "no-unsubscribed-subscribe", rule: noUnsubscribedSubscribe },
+  { name: "no-unawaited-trigger", rule: noUnawaitedTrigger },
+  {
+    name: "no-unsupported-controller-rules",
+    rule: noUnsupportedControllerRules,
+  },
+  {
+    name: "no-conflicting-form-validation",
+    rule: noConflictingFormValidation,
+  },
+  { name: "no-conditional-formstate-read", rule: noConditionalFormstateRead },
+  {
+    name: "no-should-unregister-in-field-array",
+    rule: noShouldUnregisterInFieldArray,
+  },
+  { name: "no-reset-in-submit-handler", rule: noResetInSubmitHandler },
+  {
+    name: "no-register-rules-with-resolver",
+    rule: noRegisterRulesWithResolver,
+  },
+  { name: "no-form-mutation-during-render", rule: noFormMutationDuringRender },
+  { name: "no-bare-watch", rule: noBareWatch },
+  { name: "no-inline-resolver-schema", rule: noInlineResolverSchema },
 ];
 export const rules = Object.fromEntries(
   ruleRegistry.map((entry) => [entry.name, entry.rule]),

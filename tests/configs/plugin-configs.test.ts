@@ -28,7 +28,7 @@ describe("plugin API", () => {
       "no-values-with-shouldunregister",
     ])
       expect(rules).not.toHaveProperty(name);
-    expect(Object.keys(rules)).toHaveLength(14);
+    expect(Object.keys(rules)).toHaveLength(26);
   });
   it("preserves the v1 recommended and strict presets when new rules are added", () => {
     const recommended = {
@@ -53,6 +53,18 @@ describe("plugin API", () => {
       "no-undefined-set-value",
       "no-undefined-controller-on-change",
       "no-duplicate-usefieldarray",
+      "no-discarded-handle-submit",
+      "no-unsubscribed-subscribe",
+      "no-unawaited-trigger",
+      "no-unsupported-controller-rules",
+      "no-conflicting-form-validation",
+      "no-conditional-formstate-read",
+      "no-should-unregister-in-field-array",
+      "no-reset-in-submit-handler",
+      "no-register-rules-with-resolver",
+      "no-form-mutation-during-render",
+      "no-bare-watch",
+      "no-inline-resolver-schema",
     ]) {
       const id = `better-react-hook-form/${name}`;
       expect(rules).toHaveProperty(name);

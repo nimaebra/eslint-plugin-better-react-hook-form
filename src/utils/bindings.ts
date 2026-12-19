@@ -9,7 +9,13 @@ import {
 } from "./ast.js";
 import { isStable } from "./stability.js";
 
-export { bindingPath, propertyName, unwrap, variableAt } from "./ast.js";
+export {
+  bindingPath,
+  outerExpression,
+  propertyName,
+  unwrap,
+  variableAt,
+} from "./ast.js";
 export { isStable } from "./stability.js";
 
 export interface Origin {
@@ -254,6 +260,51 @@ const builtinConverters = new Set([
   "parseInt",
   "parseFloat",
 ]);
+
+export function isEffectHook(code: SourceCode, callee: TSESTree.Node): boolean {
+  const hook = origin(code, callee);
+  return (
+    hook?.source === "react" &&
+    !hook.call &&
+    hook.path.length === 0 &&
+    ["useEffect", "useLayoutEffect", "useInsertionEffect"].includes(hook.name)
+  );
+}
+
+const ROW_PRESERVING_METHODS = new Set([
+  "filter",
+  "slice",
+  "toSorted",
+  "toReversed",
+]);
+
+export function resolveFieldsOrigin(
+  code: SourceCode,
+  expr: TSESTree.Node,
+): Origin | null {
+  let current = unwrap(expr);
+  while (current.type === "CallExpression") {
+    const callee = unwrap(current.callee);
+    if (callee.type !== "MemberExpression") break;
+    const method = propertyName(callee.property, callee.computed);
+    if (!method || !ROW_PRESERVING_METHODS.has(method)) break;
+    current = unwrap(callee.object);
+  }
+  return origin(code, current);
+}
+
+export function staticString(
+  code: SourceCode,
+  node: TSESTree.Node | undefined,
+): string | null {
+  if (!node) return null;
+  const value = valueExpression(code, node);
+  if (value.type === "Literal" && typeof value.value === "string")
+    return value.value;
+  if (value.type === "TemplateLiteral" && value.expressions.length === 0)
+    return value.quasis[0].value.cooked ?? null;
+  return null;
+}
 
 export function isFunction(
   code: SourceCode,
