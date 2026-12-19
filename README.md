@@ -24,28 +24,40 @@ The plugin ships with flat-config and legacy-config presets, plus individual rul
 🔧 Automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/user-guide/command-line-interface#--fix).\
 💡 Manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
-| Name                                                                                                   | Description                                                              | 💼       | ⚠️    | 🔧  | 💡  |
-| :----------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- | :------- | :---- | :-- | :-- |
-| [no-conflicting-value-transforms](docs/rules/no-conflicting-value-transforms.md)                       | disallow conflicting register value transforms.                          | 🌐 ✅ 🔒 |       |     |     |
-| [no-deprecated-watch-callback](docs/rules/no-deprecated-watch-callback.md)                             | disallow the deprecated watch(callback) overload and prefer subscribe(). | 🌐       | ✅ 🔒 |     |     |
-| [no-double-register](docs/rules/no-double-register.md)                                                 | disallow register() and Controller field props on the same element.      | 🌐 ✅ 🔒 |       |     |     |
-| [no-duplicate-usefieldarray](docs/rules/no-duplicate-usefieldarray.md)                                 | disallow duplicate field arrays for the same name and control.           | 🌐       |       |     |     |
-| [no-empty-usefieldarray-action](docs/rules/no-empty-usefieldarray-action.md)                           | require non-empty row values for useFieldArray actions.                  | 🌐 ✅ 🔒 |       |     |     |
-| [no-form-methods-object-in-deps](docs/rules/no-form-methods-object-in-deps.md)                         | disallow whole form method objects in React hook dependency arrays.      | 🌐 ✅ 🔒 |       |     |     |
-| [no-nested-form-provider](docs/rules/no-nested-form-provider.md)                                       | disallow nesting React Hook Form providers.                              | 🌐       | ✅ 🔒 |     |     |
-| [no-register-bracket-syntax](docs/rules/no-register-bracket-syntax.md)                                 | require dot syntax in register field paths.                              | 🌐 ✅ 🔒 |       | 🔧  | 💡  |
-| [no-stacked-usefieldarray-actions](docs/rules/no-stacked-usefieldarray-actions.md)                     | disallow consecutive actions on the same field array.                    | 🌐       | 🔒    |     |     |
-| [no-undefined-controller-default-value](docs/rules/no-undefined-controller-default-value.md)           | disallow explicit undefined Controller defaults.                         | 🌐 ✅ 🔒 |       |     |     |
-| [no-undefined-controller-on-change](docs/rules/no-undefined-controller-on-change.md)                   | require a defined value for Controller field.onChange().                 | 🌐       |       |     |     |
-| [no-undefined-set-value](docs/rules/no-undefined-set-value.md)                                         | require a defined value argument for setValue().                         | 🌐       |       |     |     |
-| [prefer-useformstate-over-formstate-context](docs/rules/prefer-useformstate-over-formstate-context.md) | require useFormState() for context form-state subscriptions.             | 🌐       | 🔒    |     |     |
-| [usefieldarray-require-field-id-key](docs/rules/usefieldarray-require-field-id-key.md)                 | require the generated field-array identifier as each row's key.          | 🌐 ✅ 🔒 |       |     |     |
+| Name                                                                                                   | Description                                                                                                        | 💼       | ⚠️    | 🔧  | 💡  |
+| :----------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- | :------- | :---- | :-- | :-- |
+| [no-bare-watch](docs/rules/no-bare-watch.md)                                                           | disallow unscoped watch() calls that subscribe the component to all form changes.                                  | 🌐       |       |     |     |
+| [no-conditional-formstate-read](docs/rules/no-conditional-formstate-read.md)                           | disallow reading formState proxy properties only inside conditional branches without an unconditional render read. | 🌐       |       |     |     |
+| [no-conflicting-form-validation](docs/rules/no-conflicting-form-validation.md)                         | disallow combining resolver and form-level validate in useForm() or createFormControl().                           | 🌐       |       |     |     |
+| [no-conflicting-value-transforms](docs/rules/no-conflicting-value-transforms.md)                       | disallow conflicting register value transforms.                                                                    | 🌐 ✅ 🔒 |       |     |     |
+| [no-deprecated-watch-callback](docs/rules/no-deprecated-watch-callback.md)                             | disallow the deprecated watch(callback) overload and prefer subscribe().                                           | 🌐       | ✅ 🔒 |     |     |
+| [no-discarded-handle-submit](docs/rules/no-discarded-handle-submit.md)                                 | disallow discarding the handler returned by handleSubmit().                                                        | 🌐       |       |     |     |
+| [no-double-register](docs/rules/no-double-register.md)                                                 | disallow register() and Controller field props on the same element.                                                | 🌐 ✅ 🔒 |       |     |     |
+| [no-duplicate-usefieldarray](docs/rules/no-duplicate-usefieldarray.md)                                 | disallow duplicate field arrays for the same name and control.                                                     | 🌐       |       |     |     |
+| [no-empty-usefieldarray-action](docs/rules/no-empty-usefieldarray-action.md)                           | require non-empty row values for useFieldArray actions.                                                            | 🌐 ✅ 🔒 |       |     |     |
+| [no-form-methods-object-in-deps](docs/rules/no-form-methods-object-in-deps.md)                         | disallow whole form method objects in React hook dependency arrays.                                                | 🌐 ✅ 🔒 |       |     |     |
+| [no-form-mutation-during-render](docs/rules/no-form-mutation-during-render.md)                         | disallow calling form or field-array mutators directly during component render.                                    | 🌐       |       |     |     |
+| [no-inline-resolver-schema](docs/rules/no-inline-resolver-schema.md)                                   | disallow constructing static validation schemas inline inside useForm({ resolver }).                               | 🌐       |       |     |     |
+| [no-nested-form-provider](docs/rules/no-nested-form-provider.md)                                       | disallow nesting React Hook Form providers.                                                                        | 🌐       | ✅ 🔒 |     |     |
+| [no-register-bracket-syntax](docs/rules/no-register-bracket-syntax.md)                                 | require dot syntax in register field paths.                                                                        | 🌐 ✅ 🔒 |       | 🔧  | 💡  |
+| [no-register-rules-with-resolver](docs/rules/no-register-rules-with-resolver.md)                       | disallow field-level validation rules when a resolver is active on the same form.                                  | 🌐       |       |     |     |
+| [no-reset-in-submit-handler](docs/rules/no-reset-in-submit-handler.md)                                 | disallow calling reset() directly inside handleSubmit()'s onValid callback.                                        | 🌐       |       |     |     |
+| [no-should-unregister-in-field-array](docs/rules/no-should-unregister-in-field-array.md)               | disallow shouldUnregister: true on Controller/useController within a useFieldArray.                                | 🌐       |       |     |     |
+| [no-stacked-usefieldarray-actions](docs/rules/no-stacked-usefieldarray-actions.md)                     | disallow consecutive actions on the same field array.                                                              | 🌐       | 🔒    |     |     |
+| [no-unawaited-trigger](docs/rules/no-unawaited-trigger.md)                                             | disallow using the Promise returned by trigger() directly as a boolean condition.                                  | 🌐       |       |     |     |
+| [no-undefined-controller-default-value](docs/rules/no-undefined-controller-default-value.md)           | disallow explicit undefined Controller defaults.                                                                   | 🌐 ✅ 🔒 |       |     |     |
+| [no-undefined-controller-on-change](docs/rules/no-undefined-controller-on-change.md)                   | require a defined value for Controller field.onChange().                                                           | 🌐       |       |     |     |
+| [no-undefined-set-value](docs/rules/no-undefined-set-value.md)                                         | require a defined value argument for setValue().                                                                   | 🌐       |       |     |     |
+| [no-unsubscribed-subscribe](docs/rules/no-unsubscribed-subscribe.md)                                   | require returning or capturing the unsubscribe function from subscribe() inside effects.                           | 🌐       |       |     |     |
+| [no-unsupported-controller-rules](docs/rules/no-unsupported-controller-rules.md)                       | disallow unsupported register transform and disabled options inside Controller rules.                              | 🌐       |       |     |     |
+| [prefer-useformstate-over-formstate-context](docs/rules/prefer-useformstate-over-formstate-context.md) | require useFormState() for context form-state subscriptions.                                                       | 🌐       | 🔒    |     |     |
+| [usefieldarray-require-field-id-key](docs/rules/usefieldarray-require-field-id-key.md)                 | require the generated field-array identifier as each row's key.                                                    | 🌐 ✅ 🔒 |       |     |     |
 
 <!-- end auto-generated rules list -->
 
 Every rule has its own documentation page under [docs/rules](docs/rules).
 
-The new `no-undefined-set-value`, `no-undefined-controller-on-change`, and `no-duplicate-usefieldarray` checks are individually opt-in and enabled in `all`. Existing `recommended` and `strict` presets retain their v1 rules and severities.
+Opt-in rules added in v1 minor releases are enabled as errors in `all` and disabled by default in `recommended` and `strict`. Existing `recommended` and `strict` presets retain their v1 rules and severities.
 
 ## Installation
 

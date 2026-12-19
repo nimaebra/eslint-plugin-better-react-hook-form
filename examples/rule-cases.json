@@ -54,5 +54,53 @@
   "usefieldarray-require-field-id-key": {
     "valid": "import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({name:'users'});const view=fields.map(field=><input key={field.id}/>);",
     "invalid": "import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({name:'users'});const view=fields.map((field,index)=><input key={index}/>);"
+  },
+  "no-discarded-handle-submit": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {handleSubmit}=useForm();return <form onSubmit={handleSubmit(save)}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {handleSubmit}=useForm();return <form onSubmit={()=>{handleSubmit(save);}}/>;}"
+  },
+  "no-unsubscribed-subscribe": {
+    "valid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {subscribe}=useForm();useEffect(()=>subscribe({callback}),[subscribe]);return null;}",
+    "invalid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {subscribe}=useForm();useEffect(()=>{subscribe({callback});},[subscribe]);return null;}"
+  },
+  "no-unawaited-trigger": {
+    "valid": "import {useForm} from 'react-hook-form';async function check(){const {trigger}=useForm();if(await trigger('email'))save();}",
+    "invalid": "import {useForm} from 'react-hook-form';function check(){const {trigger}=useForm();if(trigger('email'))save();}"
+  },
+  "no-unsupported-controller-rules": {
+    "valid": "import {Controller} from 'react-hook-form';const view=<Controller name='age' rules={{required:true}} render={({field})=><input {...field}/>}/>;",
+    "invalid": "import {Controller} from 'react-hook-form';const view=<Controller name='age' rules={{valueAsNumber:true}} render={({field})=><input {...field}/>}/>;"
+  },
+  "no-conflicting-form-validation": {
+    "valid": "import {useForm} from 'react-hook-form';const form=useForm({resolver:myResolver});",
+    "invalid": "import {useForm} from 'react-hook-form';const form=useForm({resolver:myResolver,validate:myValidate});"
+  },
+  "no-conditional-formstate-read": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {formState:{isDirty,isValid}}=useForm();return <button disabled={!isDirty||!isValid}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {formState}=useForm();return <button disabled={!formState.isDirty||!formState.isValid}/>;}"
+  },
+  "no-should-unregister-in-field-array": {
+    "valid": "import {Controller,useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items'});return fields.map((f,i)=><Controller key={f.id} name={`items.${i}.name`} render={({field})=><input {...field}/>}/>);}",
+    "invalid": "import {Controller,useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items'});return fields.map((f,i)=><Controller key={f.id} name={`items.${i}.name`} shouldUnregister render={({field})=><input {...field}/>}/>);}"
+  },
+  "no-reset-in-submit-handler": {
+    "valid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {handleSubmit,reset,formState}=useForm();const isSuccess=formState.isSubmitSuccessful;useEffect(()=>{if(isSuccess)reset();},[isSuccess,reset]);return <form onSubmit={handleSubmit(save)}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {handleSubmit,reset}=useForm();return <form onSubmit={handleSubmit(()=>{reset();})}/>;}"
+  },
+  "no-register-rules-with-resolver": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {register}=useForm({resolver:myResolver});return <input {...register('age',{valueAsNumber:true})}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {register}=useForm({resolver:myResolver});return <input {...register('name',{required:true})}/>;}"
+  },
+  "no-form-mutation-during-render": {
+    "valid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {reset}=useForm();useEffect(()=>{reset();},[reset]);return <div/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {reset}=useForm();reset();return <div/>;}"
+  },
+  "no-bare-watch": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {watch}=useForm();return watch('email');}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {watch}=useForm();return watch();}"
+  },
+  "no-inline-resolver-schema": {
+    "valid": "import {useForm} from 'react-hook-form';const schema=z.object({});function Form(){return useForm({resolver:zodResolver(schema)});}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){return useForm({resolver:zodResolver(z.object({}))});}"
   }
 }

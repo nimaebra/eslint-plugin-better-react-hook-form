@@ -2,13 +2,6 @@ import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
 
-const ROW_PRESERVING_METHODS = new Set([
-  "filter",
-  "slice",
-  "toSorted",
-  "toReversed",
-]);
-
 const CALLBACK_METHODS = new Set(["map", "flatMap"]);
 
 export default createRule<[], "useFieldIdKey">({
@@ -68,25 +61,13 @@ export default createRule<[], "useFieldIdKey">({
       return [];
     }
 
-    function resolveFieldsOrigin(expr: TSESTree.Node) {
-      let current = ast.unwrap(expr);
-      while (current.type === "CallExpression") {
-        const callee = ast.unwrap(current.callee);
-        if (callee.type !== "MemberExpression") break;
-        const method = ast.propertyName(callee.property, callee.computed);
-        if (!method || !ROW_PRESERVING_METHODS.has(method)) break;
-        current = ast.unwrap(callee.object);
-      }
-      return ast.origin(code, current);
-    }
-
     return {
       CallExpression(node) {
         const member = ast.unwrap(node.callee);
         if (member.type !== "MemberExpression") return;
         const method = ast.propertyName(member.property, member.computed);
         if (!method || !CALLBACK_METHODS.has(method)) return;
-        const fields = resolveFieldsOrigin(member.object);
+        const fields = ast.resolveFieldsOrigin(code, member.object);
         if (
           !ast.isHook(fields, ["useFieldArray"], ["fields"]) ||
           fields.call?.type !== "CallExpression"
