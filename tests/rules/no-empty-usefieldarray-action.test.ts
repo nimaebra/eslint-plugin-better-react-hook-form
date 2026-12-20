@@ -76,6 +76,22 @@ ruleTester.run("no-empty-usefieldarray-action", rule, {
         }
       `,
     },
+    {
+      name: "v8 allows null and undefined primitive payloads",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append, replace } = useFieldArray({ name: "tags" });
+
+          append(null);
+          append(undefined);
+          append([null, "a"]);
+          replace([undefined]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -271,6 +287,46 @@ ruleTester.run("no-empty-usefieldarray-action", rule, {
           },
           messageId: "provideNonEmptyValue",
         },
+      ],
+      output: null,
+    },
+    {
+      name: "v8 still rejects missing payload",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append, insert } = useFieldArray({ name: "tags" });
+
+          append();
+          insert(0);
+        }
+      `,
+      errors: [
+        { data: { action: "append" }, messageId: "provideNonEmptyValue" },
+        { data: { action: "insert" }, messageId: "provideNonEmptyValue" },
+      ],
+      output: null,
+    },
+    {
+      name: "v8 still rejects empty object and sparse array payloads",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { append } = useFieldArray({ name: "tags" });
+
+          append({});
+          append([{}]);
+          append([, "a"]);
+        }
+      `,
+      errors: [
+        { data: { action: "append" }, messageId: "provideNonEmptyValue" },
+        { data: { action: "append" }, messageId: "provideNonEmptyValue" },
+        { data: { action: "append" }, messageId: "provideNonEmptyValue" },
       ],
       output: null,
     },

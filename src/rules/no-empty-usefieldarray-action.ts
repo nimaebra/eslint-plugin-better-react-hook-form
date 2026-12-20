@@ -1,6 +1,7 @@
 import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
+import { getReactHookFormVersion } from "../utils/settings.js";
 
 export default createRule<[], "provideNonEmptyValue">({
   name: "no-empty-usefieldarray-action",
@@ -20,6 +21,7 @@ export default createRule<[], "provideNonEmptyValue">({
   defaultOptions: [],
   create(context) {
     const code = context.sourceCode;
+    const isV8 = getReactHookFormVersion(context.settings) === "8";
 
     function empty(
       node: TSESTree.Node,
@@ -43,6 +45,7 @@ export default createRule<[], "provideNonEmptyValue">({
           (item) => item === null || empty(item, nextSeen),
         );
       }
+      if (isV8) return false;
       return (
         ast.isUndefined(code, value) ||
         (value.type === "Literal" && value.value === null)

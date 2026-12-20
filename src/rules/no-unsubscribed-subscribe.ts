@@ -28,7 +28,7 @@ export default createRule<[], "unsubscribedSubscribe">({
     docs: {
       description:
         "require returning or capturing the unsubscribe function from subscribe() inside effects.",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

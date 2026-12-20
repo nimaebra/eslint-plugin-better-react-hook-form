@@ -45,7 +45,7 @@ export default createRule<[], "duplicateFieldArray">({
     docs: {
       description:
         "disallow duplicate field arrays for the same name and control.",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

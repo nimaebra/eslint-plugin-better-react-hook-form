@@ -7,7 +7,7 @@ export default createRule<[], "undefinedValue">({
     type: "problem",
     docs: {
       description: "require a defined value argument for setValue().",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

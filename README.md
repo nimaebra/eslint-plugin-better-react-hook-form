@@ -10,7 +10,7 @@
 
 `eslint-plugin-better-react-hook-form` helps catch double registration, incorrect field-array keys, ignored value transforms, and other documented React Hook Form mistakes.
 
-The plugin ships with flat-config and legacy-config presets, plus individual rules you can enable as needed. The recommended preset focuses on correctness; stricter subscription and sequencing advice is opt-in.
+The plugin ships with ESLint 10 flat-config presets for React Hook Form v7 and v8, plus individual rules you can enable as needed. The plugin has zero runtime dependencies.
 
 ## Rules
 
@@ -20,44 +20,48 @@ The plugin ships with flat-config and legacy-config presets, plus individual rul
 ⚠️ Configurations set to warn in.\
 🌐 Set in the `all` configuration.\
 ✅ Set in the `recommended` configuration.\
+8️⃣ Set in the `recommendedV8` configuration.\
 🔒 Set in the `strict` configuration.\
 🔧 Automatically fixable by the [`--fix` CLI option](https://eslint.org/docs/user-guide/command-line-interface#--fix).\
 💡 Manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
-| Name                                                                                                   | Description                                                                                                        | 💼       | ⚠️    | 🔧  | 💡  |
-| :----------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- | :------- | :---- | :-- | :-- |
-| [no-bare-watch](docs/rules/no-bare-watch.md)                                                           | disallow unscoped watch() calls that subscribe the component to all form changes.                                  | 🌐       |       |     |     |
-| [no-conditional-formstate-read](docs/rules/no-conditional-formstate-read.md)                           | disallow reading formState proxy properties only inside conditional branches without an unconditional render read. | 🌐       |       |     |     |
-| [no-conflicting-form-validation](docs/rules/no-conflicting-form-validation.md)                         | disallow combining resolver and form-level validate in useForm() or createFormControl().                           | 🌐       |       |     |     |
-| [no-conflicting-value-transforms](docs/rules/no-conflicting-value-transforms.md)                       | disallow conflicting register value transforms.                                                                    | 🌐 ✅ 🔒 |       |     |     |
-| [no-deprecated-watch-callback](docs/rules/no-deprecated-watch-callback.md)                             | disallow the deprecated watch(callback) overload and prefer subscribe().                                           | 🌐       | ✅ 🔒 |     |     |
-| [no-discarded-handle-submit](docs/rules/no-discarded-handle-submit.md)                                 | disallow discarding the handler returned by handleSubmit().                                                        | 🌐       |       |     |     |
-| [no-double-register](docs/rules/no-double-register.md)                                                 | disallow register() and Controller field props on the same element.                                                | 🌐 ✅ 🔒 |       |     |     |
-| [no-duplicate-usefieldarray](docs/rules/no-duplicate-usefieldarray.md)                                 | disallow duplicate field arrays for the same name and control.                                                     | 🌐       |       |     |     |
-| [no-empty-usefieldarray-action](docs/rules/no-empty-usefieldarray-action.md)                           | require non-empty row values for useFieldArray actions.                                                            | 🌐 ✅ 🔒 |       |     |     |
-| [no-form-methods-object-in-deps](docs/rules/no-form-methods-object-in-deps.md)                         | disallow whole form method objects in React hook dependency arrays.                                                | 🌐 ✅ 🔒 |       |     |     |
-| [no-form-mutation-during-render](docs/rules/no-form-mutation-during-render.md)                         | disallow calling form or field-array mutators directly during component render.                                    | 🌐       |       |     |     |
-| [no-inline-resolver-schema](docs/rules/no-inline-resolver-schema.md)                                   | disallow constructing static validation schemas inline inside useForm({ resolver }).                               | 🌐       |       |     |     |
-| [no-nested-form-provider](docs/rules/no-nested-form-provider.md)                                       | disallow nesting React Hook Form providers.                                                                        | 🌐       | ✅ 🔒 |     |     |
-| [no-register-bracket-syntax](docs/rules/no-register-bracket-syntax.md)                                 | require dot syntax in register field paths.                                                                        | 🌐 ✅ 🔒 |       | 🔧  | 💡  |
-| [no-register-rules-with-resolver](docs/rules/no-register-rules-with-resolver.md)                       | disallow field-level validation rules when a resolver is active on the same form.                                  | 🌐       |       |     |     |
-| [no-reset-in-submit-handler](docs/rules/no-reset-in-submit-handler.md)                                 | disallow calling reset() directly inside handleSubmit()'s onValid callback.                                        | 🌐       |       |     |     |
-| [no-should-unregister-in-field-array](docs/rules/no-should-unregister-in-field-array.md)               | disallow shouldUnregister: true on Controller/useController within a useFieldArray.                                | 🌐       |       |     |     |
-| [no-stacked-usefieldarray-actions](docs/rules/no-stacked-usefieldarray-actions.md)                     | disallow consecutive actions on the same field array.                                                              | 🌐       | 🔒    |     |     |
-| [no-unawaited-trigger](docs/rules/no-unawaited-trigger.md)                                             | disallow using the Promise returned by trigger() directly as a boolean condition.                                  | 🌐       |       |     |     |
-| [no-undefined-controller-default-value](docs/rules/no-undefined-controller-default-value.md)           | disallow explicit undefined Controller defaults.                                                                   | 🌐 ✅ 🔒 |       |     |     |
-| [no-undefined-controller-on-change](docs/rules/no-undefined-controller-on-change.md)                   | require a defined value for Controller field.onChange().                                                           | 🌐       |       |     |     |
-| [no-undefined-set-value](docs/rules/no-undefined-set-value.md)                                         | require a defined value argument for setValue().                                                                   | 🌐       |       |     |     |
-| [no-unsubscribed-subscribe](docs/rules/no-unsubscribed-subscribe.md)                                   | require returning or capturing the unsubscribe function from subscribe() inside effects.                           | 🌐       |       |     |     |
-| [no-unsupported-controller-rules](docs/rules/no-unsupported-controller-rules.md)                       | disallow unsupported register transform and disabled options inside Controller rules.                              | 🌐       |       |     |     |
-| [prefer-useformstate-over-formstate-context](docs/rules/prefer-useformstate-over-formstate-context.md) | require useFormState() for context form-state subscriptions.                                                       | 🌐       | 🔒    |     |     |
-| [usefieldarray-require-field-id-key](docs/rules/usefieldarray-require-field-id-key.md)                 | require the generated field-array identifier as each row's key.                                                    | 🌐 ✅ 🔒 |       |     |     |
+| Name                                                                                                   | Description                                                                                                        | 💼          | ⚠️       | 🔧  | 💡  |
+| :----------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- | :---------- | :------- | :-- | :-- |
+| [no-bare-watch](docs/rules/no-bare-watch.md)                                                           | disallow unscoped watch() calls that subscribe the component to all form changes.                                  | 🌐          | 🔒       |     |     |
+| [no-conditional-formstate-read](docs/rules/no-conditional-formstate-read.md)                           | disallow reading formState proxy properties only inside conditional branches without an unconditional render read. | 🌐          | 🔒       |     |     |
+| [no-conflicting-form-validation](docs/rules/no-conflicting-form-validation.md)                         | disallow combining resolver and form-level validate in useForm() or createFormControl().                           | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-conflicting-value-transforms](docs/rules/no-conflicting-value-transforms.md)                       | disallow conflicting register value transforms.                                                                    | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-deprecated-watch-callback](docs/rules/no-deprecated-watch-callback.md)                             | disallow the deprecated watch(callback) overload and prefer subscribe().                                           | 🌐 8️⃣       | ✅ 🔒    |     |     |
+| [no-deprecated-watch-component-names-prop](docs/rules/no-deprecated-watch-component-names-prop.md)     | disallow the deprecated names prop on Watch and require name instead.                                              | 🌐 8️⃣       |          | 🔧  |     |
+| [no-discarded-handle-submit](docs/rules/no-discarded-handle-submit.md)                                 | disallow discarding the handler returned by handleSubmit().                                                        | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-double-register](docs/rules/no-double-register.md)                                                 | disallow register() and Controller field props on the same element.                                                | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-duplicate-usefieldarray](docs/rules/no-duplicate-usefieldarray.md)                                 | disallow duplicate field arrays for the same name and control.                                                     | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-empty-usefieldarray-action](docs/rules/no-empty-usefieldarray-action.md)                           | require non-empty row values for useFieldArray actions.                                                            | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-form-methods-object-in-deps](docs/rules/no-form-methods-object-in-deps.md)                         | disallow whole form method objects in React hook dependency arrays.                                                | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-form-mutation-during-render](docs/rules/no-form-mutation-during-render.md)                         | disallow calling form or field-array mutators directly during component render.                                    | 🌐          |          |     |     |
+| [no-inline-resolver-schema](docs/rules/no-inline-resolver-schema.md)                                   | disallow constructing static validation schemas inline inside useForm({ resolver }).                               | 🌐          |          |     |     |
+| [no-nested-form-provider](docs/rules/no-nested-form-provider.md)                                       | disallow nesting React Hook Form providers.                                                                        | 🌐          | ✅ 8️⃣ 🔒 |     |     |
+| [no-register-bracket-syntax](docs/rules/no-register-bracket-syntax.md)                                 | require dot syntax in register field paths.                                                                        | 🌐 ✅ 8️⃣ 🔒 |          | 🔧  | 💡  |
+| [no-register-rules-with-resolver](docs/rules/no-register-rules-with-resolver.md)                       | disallow field-level validation rules when a resolver is active on the same form.                                  | 🌐          |          |     |     |
+| [no-removed-field-array-key-name](docs/rules/no-removed-field-array-key-name.md)                       | disallow the removed keyName option in useFieldArray() for React Hook Form v8.                                     | 🌐 8️⃣       |          |     |     |
+| [no-reset-in-submit-handler](docs/rules/no-reset-in-submit-handler.md)                                 | disallow calling reset() directly inside handleSubmit()'s onValid callback.                                        | 🌐          | 🔒       |     |     |
+| [no-should-unregister-in-field-array](docs/rules/no-should-unregister-in-field-array.md)               | disallow shouldUnregister: true on Controller/useController within a useFieldArray.                                | 🌐          | 🔒       |     |     |
+| [no-stacked-usefieldarray-actions](docs/rules/no-stacked-usefieldarray-actions.md)                     | disallow consecutive actions on the same field array.                                                              | 🌐          | 🔒       |     |     |
+| [no-unawaited-trigger](docs/rules/no-unawaited-trigger.md)                                             | disallow using the Promise returned by trigger() directly as a boolean condition.                                  | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-undefined-controller-default-value](docs/rules/no-undefined-controller-default-value.md)           | disallow explicit undefined Controller defaults.                                                                   | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-undefined-controller-on-change](docs/rules/no-undefined-controller-on-change.md)                   | require a defined value for Controller field.onChange().                                                           | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-undefined-set-value](docs/rules/no-undefined-set-value.md)                                         | require a defined value argument for setValue().                                                                   | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-unstable-method-in-deps](docs/rules/no-unstable-method-in-deps.md)                                 | disallow unstable React Hook Form v8 methods in React hook dependency arrays.                                      | 🌐 8️⃣       |          |     |     |
+| [no-unsubscribed-subscribe](docs/rules/no-unsubscribed-subscribe.md)                                   | require returning or capturing the unsubscribe function from subscribe() inside effects.                           | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [no-unsupported-controller-rules](docs/rules/no-unsupported-controller-rules.md)                       | disallow unsupported register transform and disabled options inside Controller rules.                              | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
+| [prefer-useformstate-over-formstate-context](docs/rules/prefer-useformstate-over-formstate-context.md) | require useFormState() for context form-state subscriptions.                                                       | 🌐          | 🔒       |     |     |
+| [usefieldarray-require-field-id-key](docs/rules/usefieldarray-require-field-id-key.md)                 | require the generated field-array identifier as each row's key.                                                    | 🌐 ✅ 8️⃣ 🔒 |          |     |     |
 
 <!-- end auto-generated rules list -->
 
 Every rule has its own documentation page under [docs/rules](docs/rules).
 
-Opt-in rules added in v1 minor releases are enabled as errors in `all` and disabled by default in `recommended` and `strict`. Existing `recommended` and `strict` presets retain their v1 rules and severities.
+See [docs/configs.md](docs/configs.md) for exact preset membership across `recommended`, `strict`, `recommendedV8`, and `all`.
 
 ## Installation
 
@@ -67,17 +71,17 @@ npm install --save-dev eslint eslint-plugin-better-react-hook-form
 pnpm add -D eslint eslint-plugin-better-react-hook-form
 ```
 
-| Dependency      | Supported versions       |
-| :-------------- | :----------------------- |
-| Node.js         | `^22.13.0 \|\| >=24.0.0` |
-| ESLint          | `^9.0.0 \|\| ^10.0.0`    |
-| React Hook Form | `>=7.55.0 <8`            |
+| Dependency      | Supported versions                   |
+| :-------------- | :----------------------------------- |
+| Node.js         | `^22.18.0 \|\| >=24.0.0`             |
+| ESLint          | `^10.0.0`                            |
+| React Hook Form | `>=7.55.0 <8 \|\| >=8.0.0-beta.0 <9` |
 
-React Hook Form is an optional peer dependency: shared ESLint config packages do not need to install it. The rules inspect source code without loading React Hook Form at runtime. Applications must use the supported range for the rules' guidance to apply. RHF v8 beta is not supported yet; its field-array identifiers and payload semantics differ.
+React Hook Form is an optional peer dependency: shared ESLint config packages do not need to install it. The rules inspect source code without loading React Hook Form at runtime. The plugin targets ESLint 10+ flat config only and has zero runtime dependencies. Use `flatConfigs.recommendedV8` (or set `settings["better-react-hook-form"].reactHookFormVersion` to `"8"`) for React Hook Form v8 projects.
 
 ## Flat Config
 
-For ESLint 9 and 10:
+For ESLint 10:
 
 ```js
 // eslint.config.mjs
@@ -112,22 +116,22 @@ module.exports = [
 ];
 ```
 
-## Legacy Config
+## React Hook Form v8
 
-Legacy configuration is supported with ESLint 9 and `ESLINT_USE_FLAT_CONFIG=false`. ESLint 10 requires flat configuration.
+For React Hook Form v8 projects, use `flatConfigs.recommendedV8`. It enables the three v8 migration rules, escalates `no-deprecated-watch-callback` to an error, and sets `settings["better-react-hook-form"].reactHookFormVersion` to `"8"` so `usefieldarray-require-field-id-key` expects `field.key` and `no-empty-usefieldarray-action` allows primitive `null`/`undefined` payloads:
 
 ```js
-// .eslintrc.cjs
-module.exports = {
-  extends: ["plugin:better-react-hook-form/recommended"],
-};
+// eslint.config.mjs
+import betterReactHookForm from "eslint-plugin-better-react-hook-form";
+
+export default [
+  ...betterReactHookForm.flatConfigs.recommendedV8,
+  {
+    files: ["**/*.{js,jsx}"],
+    languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+  },
+];
 ```
-
-Available legacy presets are:
-
-- `plugin:better-react-hook-form/recommended`
-- `plugin:better-react-hook-form/strict`
-- `plugin:better-react-hook-form/all`
 
 ## TypeScript Projects
 
@@ -147,17 +151,18 @@ export default [
 ];
 ```
 
-No rule requires type-aware linting. TypeScript consumers need TypeScript 5.3 or later; declarations for early ESLint 9 versions are included as a dependency.
+No rule requires type-aware linting. TypeScript consumers need TypeScript 5.3 or later.
 
 ## Config Presets
 
-| Preset        | Intended use                                          | Notes                                                                                                        |
-| :------------ | :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| `recommended` | Good default for most codebases                       | Seven correctness checks as errors; deprecated callbacks and nested providers as warnings.                   |
-| `strict`      | Broader subscription and sequencing advice            | Includes recommended plus warnings for consecutive field-array actions and context form-state subscriptions. |
-| `all`         | Evaluating every rule, or opting into new rules early | Enables every rule as an error. New rules can join it in minor releases.                                     |
+| Preset          | Intended use                                          | Notes                                                                                                                                                                 |
+| :-------------- | :---------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recommended`   | Good default for RHF v7 codebases                     | 15 correctness errors plus warnings for deprecated `watch(callback)` and nested `FormProvider`.                                                                       |
+| `strict`        | Broader subscription, lifecycle, and sequencing rules | Includes `recommended` plus 6 warnings for bare `watch()`, conditional `formState` reads, `reset()` in submit handlers, `shouldUnregister` in field arrays, and more. |
+| `recommendedV8` | Default for React Hook Form v8 codebases              | Sets `reactHookFormVersion: "8"`, adds the 3 v8 migration rules as errors, and escalates `no-deprecated-watch-callback` to an error.                                  |
+| `all`           | Evaluating every rule, or opting into new rules early | Enables every rule as an error. New rules can join it in minor releases.                                                                                              |
 
-See [docs/configs.md](docs/configs.md) for exact preset membership. The default export is the plugin; named `rules`, `configs`, `flatConfigs`, and configuration types are also available. The `configs["flat/recommended"]` object remains available as an alias.
+See [docs/configs.md](docs/configs.md) for exact preset membership. The default export is the plugin; named `rules`, `configs`, `flatConfigs`, and configuration types are also available. Both `configs` and `flatConfigs` expose the flat-config arrays.
 
 ## Individual Rules
 
@@ -188,8 +193,8 @@ To override a preset, place your `rules` configuration after the preset. Set a r
 Working example setups live in this repository:
 
 - [examples/flat](examples/flat): JavaScript with the recommended flat preset.
-- [examples/legacy](examples/legacy): ESLint 9 legacy configuration.
 - [examples/typescript](examples/typescript): TypeScript and TSX configuration.
+- [examples/v8](examples/v8): React Hook Form v8 configuration using `recommendedV8`.
 
 Each setup includes valid and intentionally invalid fixtures. The [shared rule cases](examples/rule-cases.json) exercise every rule through all three presets. See [Configuration Recipes and Troubleshooting](docs/recipes.md) for Next.js, Vite, monorepo, `createFormControl()`, and React Compiler setups.
 
@@ -207,7 +212,7 @@ The plugin targets documented API mistakes, not temporary library bugs. The [rul
 
 ## Versioning
 
-Version 1 stabilizes the public exports, rule names, and configuration shapes. Changes to existing `recommended` or `strict` preset membership or severity, removed APIs, and dropped supported runtime versions require a major release. Minor releases can add opt-in rules and expand `all`; pin your configuration to individual rules if you need its enabled rule set to stay fixed. Fixes can refine diagnostics and autofixes within an existing rule's documented scope.
+Version 2 requires ESLint 10+ flat config, drops legacy `.eslintrc` presets and `@types/eslint` (making the package zero-dependency), promotes proven v1 correctness and lifecycle rules into `recommended` and `strict`, and adds React Hook Form v8 support via `recommendedV8` and `settings["better-react-hook-form"].reactHookFormVersion`. Changes to existing preset membership or severity, removed APIs, and dropped supported runtime versions require a major release. Minor releases can add opt-in rules and expand `all`; pin your configuration to individual rules if you need its enabled rule set to stay fixed. Fixes can refine diagnostics and autofixes within an existing rule's documented scope.
 
 ## Contributing
 

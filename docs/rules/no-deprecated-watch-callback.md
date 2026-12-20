@@ -2,7 +2,7 @@
 
 📝 Disallow the deprecated watch(callback) overload and prefer subscribe().
 
-💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
+💼⚠️ This rule is enabled in the following configs: 🌐 `all`, 8️⃣ `recommendedV8`. This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 
@@ -63,7 +63,7 @@ function Form() {
 
 ## Limitations and fixes
 
-Reports `watch(callback)` on `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`) when the callback is an inline function, locally declared function, `useCallback`, or `.bind` wrapper. Imported callbacks with unknown values are skipped. `subscribe()` arrived in React Hook Form `7.55.0`, and `watch(callback)` is removed in v8. Migration changes arguments and the cleanup return shape; there is no automatic fix.
+Reports `watch(callback)` on `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`) when the callback is an inline function, locally declared function, `useCallback`, or `.bind` wrapper. Imported callbacks with unknown values are skipped. `subscribe()` arrived in React Hook Form `7.55.0`, and `watch(callback)` is removed in v8. This rule warns in `recommended` and `strict` (v7) and is escalated to an error in `recommendedV8` (v8). Migration changes arguments and the cleanup return shape; there is no automatic fix.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

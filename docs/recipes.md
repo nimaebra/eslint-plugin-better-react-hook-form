@@ -1,6 +1,6 @@
 # Configuration Recipes and Troubleshooting
 
-Practical setup recipes for `eslint-plugin-better-react-hook-form` with ESLint 10 flat configuration, TypeScript, modern frameworks, and React Hook Form `>=7.55.0 <8`.
+Practical setup recipes for `eslint-plugin-better-react-hook-form` with ESLint 10 flat configuration, TypeScript, modern frameworks, and React Hook Form `>=7.55.0 <8 || >=8.0.0-beta.0 <9`.
 
 ## ESLint 10 Flat Config (TypeScript + TSX)
 

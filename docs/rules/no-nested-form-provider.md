@@ -2,7 +2,7 @@
 
 📝 Disallow nesting React Hook Form providers.
 
-💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
+💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 

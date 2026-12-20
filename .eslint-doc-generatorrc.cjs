@@ -3,8 +3,10 @@ const prettierConfig = require("./.prettierrc.json");
 
 /** @type {import('eslint-doc-generator').GenerateOptions} */
 module.exports = {
-  configEmoji: [["recommended", "✅"]],
-  ignoreConfig: ["flat/recommended"],
+  configEmoji: [
+    ["recommended", "✅"],
+    ["recommendedV8", "8️⃣"],
+  ],
   postprocess: async (content, path) => {
     if (!path.endsWith(".md")) {
       return content;

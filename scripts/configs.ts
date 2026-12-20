@@ -7,12 +7,12 @@ const content = await prettier.format(
   [
     "# Configuration presets",
     "",
-    "Flat presets are arrays under `plugin.flatConfigs`; legacy presets live under `plugin.configs` and require ESLint 9.",
+    "All presets are ESLint 10 flat-config arrays exposed on both `plugin.flatConfigs` and `plugin.configs`.",
     "",
-    "`strict` adds opt-in subscription and sequencing advice to `recommended`. `all` enables every rule as an error and can grow in minor releases.",
+    '`recommended` targets React Hook Form v7 correctness. `strict` adds subscription, lifecycle, and sequencing warnings on top of `recommended`. `recommendedV8` targets React Hook Form v8 (sets `settings["better-react-hook-form"].reactHookFormVersion` to `"8"`, enables the three v8 migration rules, and escalates `no-deprecated-watch-callback` to an error). `all` enables every rule as an error.',
     "",
-    "| Rule | recommended | strict | all |",
-    "| :--- | :--- | :--- | :--- |",
+    "| Rule | recommended | strict | all | recommendedV8 |",
+    "| :--- | :--- | :--- | :--- | :--- |",
     ...[...ruleRegistry]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(

@@ -14,13 +14,13 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Only esbuild's installation script is allowed through `pnpm-workspace.yaml`. Runtime support is Node `^22.13.0 || >=24.0.0`; CI tests Node 22.13.0, current 22, 24, and 26. The plugin supports ESLint 9/10 and RHF `>=7.55.0 <8`.
+Only esbuild's installation script is allowed through `pnpm-workspace.yaml`. Runtime support is Node `^22.18.0 || >=24.0.0`; CI tests Node 22.18.0, current 22, 24, and 26. The plugin supports ESLint 10+ flat config and RHF `>=7.55.0 <8 || >=8.0.0-beta.0 <9`, with zero runtime dependencies.
 
 ## Repository structure
 
 - `src/plugin.ts`, `src/index.ts`, and `src/types.ts`: plugin assembly, public exports, and public types.
 - `src/rules`: rule implementations and the single preset registry.
-- `src/configs`: flat/legacy preset builders.
+- `src/configs`: flat preset builders (`recommended`, `strict`, `recommendedV8`, `all`).
 - `src/utils`: scope resolution, conservative value analysis, and rule creation.
 - `tests/rules`, `tests/configs`, and `tests/utils`: behavior and contract tests.
 - `tests/integration` and `examples`: checks against the built plugin.
@@ -52,11 +52,12 @@ Run a focused test while iterating:
 pnpm exec vitest run tests/rules/no-double-register.test.ts
 ```
 
-Smoke tests require registry access. CI tests ESLint 9.0.0, newest 9, 10.0.0, and newest 10 against RHF 7.55.0 and the newest v7 release, never the v8 beta or an unconstrained future major:
+Smoke tests require registry access. CI tests ESLint 10.0.0 and newest 10 against RHF 7.55.0, the newest v7 release, and `8.0.0-beta.6`:
 
 ```sh
-pnpm smoke:pack --eslint-version '^9' --rhf-version 7.55.0
+pnpm smoke:pack --eslint-version '10.0.0' --rhf-version 7.55.0
 pnpm smoke:pack --eslint-version '^10' --rhf-version '^7'
+pnpm smoke:pack --eslint-version '^10' --rhf-version 8.0.0-beta.6
 ```
 
 ## Rule selection and implementation
@@ -111,8 +112,8 @@ Coverage floors are 95% lines, 90% statements, 90% branches and 95% functions. T
 The Release workflow also checks the full ESLint/RHF compatibility matrix and TypeScript 5.3.3/6 consumers without RHF. To run the same package checks locally:
 
 ```sh
-for eslint in 9.0.0 '^9' 10.0.0 '^10'; do
-  for rhf in 7.55.0 '^7'; do
+for eslint in 10.0.0 '^10'; do
+  for rhf in 7.55.0 '^7' 8.0.0-beta.6; do
     pnpm smoke:pack --eslint-version "$eslint" --rhf-version "$rhf"
   done
 done
@@ -137,7 +138,7 @@ Configure the trusted publisher immediately before the next genuine workflow pub
 
 The workflow uses GitHub-hosted runners with `id-token: write` and disables release dependency caching. No `NPM_TOKEN` is needed for OIDC. Enable GitHub Actions permission to create pull requests for Changesets. A successful publication creates the matching GitHub release/tag; re-running does not republish an existing version. After publishing, verify registry metadata and package integrity and test the published version in fresh consumers. Record the release commit and integrity in the release notes. If publication returns an ambiguous network error, inspect the registry before retrying; published versions cannot be overwritten.
 
-`@types/eslint` is intentionally exempted from Knip: modern ESLint provides its own declarations, while the installed ESLint 9.0.0 consumer proves the fallback dependency is needed.
+The published package has zero runtime dependencies and is bundled with `tsdown`.
 
 After publication, check out the release commit and smoke test the registry tarball for that version:
 
@@ -146,6 +147,6 @@ version=$(node -p "require('./package.json').version")
 pnpm smoke:pack --package-spec "eslint-plugin-better-react-hook-form@$version" --typescript-version 5.3.3 --rhf-version none
 ```
 
-The script checks declarations without `skipLibCheck` and exercises every exported rule through every flat preset in JSX/TSX. Pass `--eslint-version 9.0.0` to include the legacy `all` preset.
+The script checks declarations without `skipLibCheck` and exercises every exported rule through every flat preset (`recommended`, `strict`, `all`, and `recommendedV8`) in JSX/TSX.
 
 See the [rule rationale](docs/rule-audit.md) for prior rule decisions.

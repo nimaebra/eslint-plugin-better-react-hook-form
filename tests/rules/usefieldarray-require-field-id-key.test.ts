@@ -125,6 +125,32 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
     },
+    {
+      name: "v8 accepts field.key as the generated identifier",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <input key={field.key} />);
+        }
+      `,
+    },
+    {
+      name: "v8 ignores removed keyName option and expects field.key",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts", keyName: "customId" });
+
+          return fields.map((field) => <input key={field.key} />);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -253,6 +279,57 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
       errors: [{ messageId: "useFieldIdKey" }],
+      output: null,
+    },
+    {
+      name: "v8 rejects field.id and recommends field.key",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <input key={field.id} />);
+        }
+      `,
+      errors: [
+        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+      ],
+      output: null,
+    },
+    {
+      name: "v8 rejects index key and recommends field.key",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={index} />);
+        }
+      `,
+      errors: [
+        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+      ],
+      output: null,
+    },
+    {
+      name: "v8 ignores custom keyName option when flagging row key",
+      settings: { "better-react-hook-form": { reactHookFormVersion: "8" } },
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts", keyName: "customId" });
+
+          return fields.map((field) => <input key={field.customId} />);
+        }
+      `,
+      errors: [
+        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+      ],
       output: null,
     },
   ],

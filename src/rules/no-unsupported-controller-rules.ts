@@ -15,7 +15,7 @@ export default createRule<[], "unsupportedControllerRule">({
     docs: {
       description:
         "disallow unsupported register transform and disabled options inside Controller rules.",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

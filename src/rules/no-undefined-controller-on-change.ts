@@ -7,7 +7,7 @@ export default createRule<[], "undefinedChangeValue">({
     type: "problem",
     docs: {
       description: "require a defined value for Controller field.onChange().",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

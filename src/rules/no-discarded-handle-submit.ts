@@ -53,7 +53,7 @@ export default createRule<[], "discardedHandleSubmit">({
     docs: {
       description:
         "disallow discarding the handler returned by handleSubmit().",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

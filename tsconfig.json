@@ -15,5 +15,5 @@
     "types": ["node", "vitest/globals"],
     "rootDir": "."
   },
-  "include": ["src", "tests", "scripts", "tsup.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "scripts", "tsdown.config.ts", "vitest.config.ts"]
 }
