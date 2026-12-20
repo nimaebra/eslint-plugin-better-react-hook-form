@@ -7,92 +7,93 @@ import { presetNames } from "../../src/configs/index.js";
 import { ruleRegistry } from "../../src/rules/registry.js";
 
 describe("plugin API", () => {
-  it("exports matching plugin metadata, aliases and presets", () => {
+  it("exports matching plugin metadata, flat presets, and zero legacy aliases", () => {
     expect(plugin.meta.version).toBe(packageJson.version);
     expect(plugin.meta.name).toBe(packageJson.name);
     expect(plugin.rules).toBe(rules);
     expect(plugin.configs).toBe(configs);
+    expect(plugin.configs).toBe(flatConfigs);
     expect(plugin.flatConfigs).toBe(flatConfigs);
-    expect(configs["flat/recommended"]).toBe(flatConfigs.recommended[0]);
+    expect(configs).not.toHaveProperty("flat/recommended");
     for (const name of presetNames) {
-      expect(configs[name].rules).toEqual(flatConfigs[name][0].rules);
+      expect(configs[name]).toBe(flatConfigs[name]);
       expect(flatConfigs[name][0].plugins?.["better-react-hook-form"]).toBe(
         plugin,
       );
     }
   });
-  it("removes unsupported blanket restrictions", () => {
+  it("removes unsupported blanket restrictions and exports all 29 rules", () => {
     for (const name of [
       "destructuring-formstate",
       "no-use-watch",
       "no-values-with-shouldunregister",
     ])
       expect(rules).not.toHaveProperty(name);
-    expect(Object.keys(rules)).toHaveLength(26);
+    expect(Object.keys(rules)).toHaveLength(29);
   });
-  it("preserves the v1 recommended and strict presets when new rules are added", () => {
+  it("exposes promoted v2 recommended, strict, recommendedV8, and all presets", () => {
     const recommended = {
+      "better-react-hook-form/no-conflicting-form-validation": "error",
       "better-react-hook-form/no-conflicting-value-transforms": "error",
       "better-react-hook-form/no-deprecated-watch-callback": "warn",
+      "better-react-hook-form/no-discarded-handle-submit": "error",
       "better-react-hook-form/no-double-register": "error",
+      "better-react-hook-form/no-duplicate-usefieldarray": "error",
       "better-react-hook-form/no-empty-usefieldarray-action": "error",
       "better-react-hook-form/no-form-methods-object-in-deps": "error",
       "better-react-hook-form/no-nested-form-provider": "warn",
       "better-react-hook-form/no-register-bracket-syntax": "error",
+      "better-react-hook-form/no-unawaited-trigger": "error",
       "better-react-hook-form/no-undefined-controller-default-value": "error",
+      "better-react-hook-form/no-undefined-controller-on-change": "error",
+      "better-react-hook-form/no-undefined-set-value": "error",
+      "better-react-hook-form/no-unsubscribed-subscribe": "error",
+      "better-react-hook-form/no-unsupported-controller-rules": "error",
       "better-react-hook-form/usefieldarray-require-field-id-key": "error",
     };
     expect(flatConfigs.recommended[0].rules).toEqual(recommended);
     expect(flatConfigs.strict[0].rules).toEqual({
       ...recommended,
+      "better-react-hook-form/no-bare-watch": "warn",
+      "better-react-hook-form/no-conditional-formstate-read": "warn",
+      "better-react-hook-form/no-reset-in-submit-handler": "warn",
+      "better-react-hook-form/no-should-unregister-in-field-array": "warn",
       "better-react-hook-form/no-stacked-usefieldarray-actions": "warn",
       "better-react-hook-form/prefer-useformstate-over-formstate-context":
         "warn",
     });
+    expect(flatConfigs.recommendedV8[0].rules).toEqual({
+      ...recommended,
+      "better-react-hook-form/no-deprecated-watch-callback": "error",
+      "better-react-hook-form/no-deprecated-watch-component-names-prop":
+        "error",
+      "better-react-hook-form/no-removed-field-array-key-name": "error",
+      "better-react-hook-form/no-unstable-method-in-deps": "error",
+    });
+    expect(flatConfigs.recommendedV8[0].settings).toEqual({
+      "better-react-hook-form": { reactHookFormVersion: "8" },
+    });
     for (const name of [
-      "no-undefined-set-value",
-      "no-undefined-controller-on-change",
-      "no-duplicate-usefieldarray",
-      "no-discarded-handle-submit",
-      "no-unsubscribed-subscribe",
-      "no-unawaited-trigger",
-      "no-unsupported-controller-rules",
-      "no-conflicting-form-validation",
-      "no-conditional-formstate-read",
-      "no-should-unregister-in-field-array",
-      "no-reset-in-submit-handler",
       "no-register-rules-with-resolver",
       "no-form-mutation-during-render",
-      "no-bare-watch",
       "no-inline-resolver-schema",
     ]) {
       const id = `better-react-hook-form/${name}`;
       expect(rules).toHaveProperty(name);
-      for (const preset of ["recommended", "strict"] as const) {
+      for (const preset of [
+        "recommended",
+        "strict",
+        "recommendedV8",
+      ] as const) {
         expect(flatConfigs[preset][0].rules).not.toHaveProperty(id);
-        expect(configs[preset].rules).not.toHaveProperty(id);
       }
       expect(flatConfigs.all[0].rules?.[id]).toBe("error");
-      expect(configs.all.rules?.[id]).toBe("error");
     }
-  });
-  it("keeps correctness and optional advice separate", () => {
-    const recommended = flatConfigs.recommended[0].rules!;
-    expect(Object.keys(recommended)).toHaveLength(9);
-    expect(recommended["better-react-hook-form/no-nested-form-provider"]).toBe(
-      "warn",
-    );
-    expect(
-      recommended["better-react-hook-form/no-deprecated-watch-callback"],
-    ).toBe("warn");
-    expect(
-      recommended["better-react-hook-form/no-stacked-usefieldarray-actions"],
-    ).toBeUndefined();
     expect(Object.values(flatConfigs.all[0].rules!)).toEqual(
       ruleRegistry.map(() => "error"),
     );
   });
-  it("lints TSX through the documented flat preset", async () => {
+  it("lints TSX through the recommended flat preset", async () => {
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: [
@@ -112,6 +113,52 @@ describe("plugin API", () => {
     );
     expect(result.messages.map((m) => m.ruleId)).toEqual([
       "better-react-hook-form/no-conflicting-value-transforms",
+    ]);
+  });
+  it("lints RHF v8 semantics through recommendedV8", async () => {
+    const eslint = new ESLint({
+      overrideConfigFile: true,
+      overrideConfig: [
+        ...flatConfigs.recommendedV8,
+        {
+          files: ["**/*.tsx"],
+          languageOptions: {
+            parser,
+            parserOptions: { ecmaFeatures: { jsx: true } },
+          },
+        },
+      ],
+    });
+    const [valid] = await eslint.lintText(
+      `import {useFieldArray} from 'react-hook-form';function Form(){const {fields,append}=useFieldArray({name:'tags'});append(null);return fields.map(f=><input key={f.key}/>);}`,
+      { filePath: "valid.tsx" },
+    );
+    expect(valid.messages).toEqual([]);
+    const [invalid] = await eslint.lintText(
+      `import {useEffect} from 'react';import {useFieldArray,useForm} from 'react-hook-form';function Form(){const {register,watch}=useForm();const {fields}=useFieldArray({name:'items',keyName:'customId'});useEffect(()=>{watch(()=>{});},[register]);return fields.map(f=><input key={f.id}/>);}`,
+      { filePath: "invalid.tsx" },
+    );
+    expect(
+      invalid.messages
+        .map(({ ruleId, severity }) => ({ ruleId, severity }))
+        .sort((a, b) => a.ruleId!.localeCompare(b.ruleId!)),
+    ).toEqual([
+      {
+        ruleId: "better-react-hook-form/no-deprecated-watch-callback",
+        severity: 2,
+      },
+      {
+        ruleId: "better-react-hook-form/no-removed-field-array-key-name",
+        severity: 2,
+      },
+      {
+        ruleId: "better-react-hook-form/no-unstable-method-in-deps",
+        severity: 2,
+      },
+      {
+        ruleId: "better-react-hook-form/usefieldarray-require-field-id-key",
+        severity: 2,
+      },
     ]);
   });
   it("accepts supported watch and formState usage", async () => {

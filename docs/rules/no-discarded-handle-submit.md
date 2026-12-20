@@ -2,7 +2,7 @@
 
 📝 Disallow discarding the handler returned by handleSubmit().
 
-💼 This rule is enabled in the 🌐 `all` config.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 

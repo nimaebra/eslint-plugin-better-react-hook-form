@@ -2,7 +2,7 @@
 
 📝 Require the generated field-array identifier as each row's key.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 
@@ -48,7 +48,7 @@ const rows = fields
 
 ## Limitations and fixes
 
-Checks direct `.map()` and `.flatMap()` callbacks (including row-preserving `.filter()`, `.slice()`, `.toSorted()`, and `.toReversed()` chains), returned JSX elements/fragments across conditionals, logical expressions, `switch`, and `try`/`catch`/`finally` blocks, missing or proven undefined keys, index keys (including templates and concatenations), member key reads, and destructured callback parameters. Unknown `keyName` values, spread-provided keys, and dynamic key helpers are skipped. Tracking stops after mutations through local member/destructuring aliases. The default is `field.id` in v7; v8 replaces `id` with `key` and removes `keyName`. No automatic fix changes component identity.
+Checks direct `.map()` and `.flatMap()` callbacks (including row-preserving `.filter()`, `.slice()`, `.toSorted()`, and `.toReversed()` chains), returned JSX elements/fragments across conditionals, logical expressions, `switch`, and `try`/`catch`/`finally` blocks, missing or proven undefined keys, index keys (including templates and concatenations), member key reads, and destructured callback parameters. Unknown `keyName` values, spread-provided keys, and dynamic key helpers are skipped. Tracking stops after mutations through local member/destructuring aliases. The default is `field.id` in v7; when `settings["better-react-hook-form"].reactHookFormVersion` is `"8"` (or when using `flatConfigs.recommendedV8`), the rule expects `field.key` and ignores the removed `keyName` option. No automatic fix changes component identity.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

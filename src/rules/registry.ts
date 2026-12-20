@@ -1,11 +1,24 @@
-import type { RuleRegistryEntry, PresetName } from "../types.js";
+import type { TSESLint } from "@typescript-eslint/utils";
+import type { PresetName } from "../types.js";
+import type { BetterReactHookFormDocs } from "../utils/createRule.js";
+
+interface RuleRegistryEntry {
+  name: string;
+  rule: TSESLint.RuleModule<string, unknown[], BetterReactHookFormDocs>;
+  recommended?: "error" | "warn";
+  recommendedV8?: "error" | "warn";
+  strict?: "error" | "warn";
+}
 import noDeprecatedWatchCallback from "./no-deprecated-watch-callback.js";
+import noDeprecatedWatchComponentNamesProp from "./no-deprecated-watch-component-names-prop.js";
 import noDoubleRegister from "./no-double-register.js";
 import noEmptyUsefieldarrayAction from "./no-empty-usefieldarray-action.js";
 import noFormMethodsObjectInDeps from "./no-form-methods-object-in-deps.js";
 import noNestedFormProvider from "./no-nested-form-provider.js";
 import noRegisterBracketSyntax from "./no-register-bracket-syntax.js";
+import noRemovedFieldArrayKeyName from "./no-removed-field-array-key-name.js";
 import noStackedUsefieldarrayActions from "./no-stacked-usefieldarray-actions.js";
+import noUnstableMethodInDeps from "./no-unstable-method-in-deps.js";
 import preferUseformstateOverFormstateContext from "./prefer-useformstate-over-formstate-context.js";
 import usefieldarrayRequireFieldIdKey from "./usefieldarray-require-field-id-key.js";
 import noConflictingValueTransforms from "./no-conflicting-value-transforms.js";
@@ -31,6 +44,12 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
     name: "no-deprecated-watch-callback",
     rule: noDeprecatedWatchCallback,
     recommended: "warn",
+    recommendedV8: "error",
+  },
+  {
+    name: "no-deprecated-watch-component-names-prop",
+    rule: noDeprecatedWatchComponentNamesProp,
+    recommendedV8: "error",
   },
   { name: "no-double-register", rule: noDoubleRegister, recommended: "error" },
   {
@@ -54,9 +73,19 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
     recommended: "error",
   },
   {
+    name: "no-removed-field-array-key-name",
+    rule: noRemovedFieldArrayKeyName,
+    recommendedV8: "error",
+  },
+  {
     name: "no-stacked-usefieldarray-actions",
     rule: noStackedUsefieldarrayActions,
     strict: "warn",
+  },
+  {
+    name: "no-unstable-method-in-deps",
+    rule: noUnstableMethodInDeps,
+    recommendedV8: "error",
   },
   {
     name: "prefer-useformstate-over-formstate-context",
@@ -78,35 +107,67 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
     rule: noUndefinedControllerDefaultValue,
     recommended: "error",
   },
-  { name: "no-undefined-set-value", rule: noUndefinedSetValue },
+  {
+    name: "no-undefined-set-value",
+    rule: noUndefinedSetValue,
+    recommended: "error",
+  },
   {
     name: "no-undefined-controller-on-change",
     rule: noUndefinedControllerOnChange,
+    recommended: "error",
   },
-  { name: "no-duplicate-usefieldarray", rule: noDuplicateUsefieldarray },
-  { name: "no-discarded-handle-submit", rule: noDiscardedHandleSubmit },
-  { name: "no-unsubscribed-subscribe", rule: noUnsubscribedSubscribe },
-  { name: "no-unawaited-trigger", rule: noUnawaitedTrigger },
+  {
+    name: "no-duplicate-usefieldarray",
+    rule: noDuplicateUsefieldarray,
+    recommended: "error",
+  },
+  {
+    name: "no-discarded-handle-submit",
+    rule: noDiscardedHandleSubmit,
+    recommended: "error",
+  },
+  {
+    name: "no-unsubscribed-subscribe",
+    rule: noUnsubscribedSubscribe,
+    recommended: "error",
+  },
+  {
+    name: "no-unawaited-trigger",
+    rule: noUnawaitedTrigger,
+    recommended: "error",
+  },
   {
     name: "no-unsupported-controller-rules",
     rule: noUnsupportedControllerRules,
+    recommended: "error",
   },
   {
     name: "no-conflicting-form-validation",
     rule: noConflictingFormValidation,
+    recommended: "error",
   },
-  { name: "no-conditional-formstate-read", rule: noConditionalFormstateRead },
+  {
+    name: "no-conditional-formstate-read",
+    rule: noConditionalFormstateRead,
+    strict: "warn",
+  },
   {
     name: "no-should-unregister-in-field-array",
     rule: noShouldUnregisterInFieldArray,
+    strict: "warn",
   },
-  { name: "no-reset-in-submit-handler", rule: noResetInSubmitHandler },
+  {
+    name: "no-reset-in-submit-handler",
+    rule: noResetInSubmitHandler,
+    strict: "warn",
+  },
   {
     name: "no-register-rules-with-resolver",
     rule: noRegisterRulesWithResolver,
   },
   { name: "no-form-mutation-during-render", rule: noFormMutationDuringRender },
-  { name: "no-bare-watch", rule: noBareWatch },
+  { name: "no-bare-watch", rule: noBareWatch, strict: "warn" },
   { name: "no-inline-resolver-schema", rule: noInlineResolverSchema },
 ];
 export const rules = Object.fromEntries(
@@ -118,8 +179,10 @@ export function presetRules(preset: PresetName) {
       const severity =
         preset === "all"
           ? "error"
-          : (entry.recommended ??
-            (preset === "strict" ? entry.strict : undefined));
+          : preset === "recommendedV8"
+            ? (entry.recommendedV8 ?? entry.recommended)
+            : (entry.recommended ??
+              (preset === "strict" ? entry.strict : undefined));
       return severity
         ? [[`better-react-hook-form/${entry.name}`, severity]]
         : [];

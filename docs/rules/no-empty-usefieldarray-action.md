@@ -2,7 +2,7 @@
 
 📝 Require non-empty row values for useFieldArray actions.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 
@@ -41,7 +41,7 @@ replace([]);
 
 ## Limitations and fixes
 
-Applies to `append`, `prepend`, `insert`, `update`, and `replace`. Reports missing payloads, explicit `undefined`/`null`, empty row objects (including `{ ...{} }`), sparse array holes (`[,]`), and literal arrays containing empty rows. Supports member calls and immutable aliases. Empty `replace([])` / batch arrays and unknown payload shapes or spreads (`{ ...row }`) are allowed. RHF v8 primitive field-array payload semantics are outside this rule’s supported range.
+Applies to `append`, `prepend`, `insert`, `update`, and `replace`. Reports missing payloads, explicit `undefined`/`null` (in v7), empty row objects (including `{ ...{} }`), sparse array holes (`[,]`), and literal arrays containing empty rows. Supports member calls and immutable aliases. Empty `replace([])` / batch arrays and unknown payload shapes or spreads (`{ ...row }`) are allowed. When `settings["better-react-hook-form"].reactHookFormVersion` is `"8"` (or when using `flatConfigs.recommendedV8`), explicit `null` and `undefined` primitive payloads are allowed because RHF v8 wraps primitive field-array rows as `{ value, key }`; missing payloads, empty objects (`{}`), and sparse array holes remain invalid.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

@@ -2,7 +2,7 @@
 
 📝 Disallow whole form method objects in React hook dependency arrays.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 

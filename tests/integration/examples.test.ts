@@ -16,7 +16,12 @@ describe("every built rule through each preset", () => {
   it("has consumer fixtures for every exported rule", () => {
     expect(Object.keys(cases).sort()).toEqual(Object.keys(rules).sort());
   });
-  for (const preset of ["recommended", "strict", "all"] as const) {
+  for (const preset of [
+    "recommended",
+    "strict",
+    "all",
+    "recommendedV8",
+  ] as const) {
     for (const extension of ["jsx", "tsx"]) {
       for (const [name, fixture] of Object.entries(cases)) {
         it(`${preset} ${extension}: ${name}`, async () => {
@@ -33,11 +38,43 @@ describe("every built rule through each preset", () => {
               },
             ],
           });
-          const [valid] = await eslint.lintText(fixture.valid, {
+          if (
+            preset === "recommendedV8" &&
+            name === "usefieldarray-require-field-id-key"
+          ) {
+            const [valid] = await eslint.lintText(
+              fixture.valid.replace("field.id", "field.key"),
+              { filePath: `valid.${extension}` },
+            );
+            expect(valid.messages).toEqual([]);
+            const [invalid] = await eslint.lintText(fixture.valid, {
+              filePath: `invalid.${extension}`,
+            });
+            expect(
+              invalid.messages.map(({ ruleId, severity }) => ({
+                ruleId,
+                severity,
+              })),
+            ).toEqual([
+              { ruleId: `better-react-hook-form/${name}`, severity: 2 },
+            ]);
+            return;
+          }
+          const validCode =
+            preset === "recommendedV8" &&
+            name === "no-should-unregister-in-field-array"
+              ? fixture.valid.replace("f.id", "f.key")
+              : fixture.valid;
+          const invalidCode =
+            preset === "recommendedV8" &&
+            name === "no-should-unregister-in-field-array"
+              ? fixture.invalid.replace("f.id", "f.key")
+              : fixture.invalid;
+          const [valid] = await eslint.lintText(validCode, {
             filePath: `valid.${extension}`,
           });
           expect(valid.messages).toEqual([]);
-          const [invalid] = await eslint.lintText(fixture.invalid, {
+          const [invalid] = await eslint.lintText(invalidCode, {
             filePath: `invalid.${extension}`,
           });
           const id = `better-react-hook-form/${name}`;
@@ -59,7 +96,7 @@ describe("every built rule through each preset", () => {
 });
 
 describe("built package examples", () => {
-  for (const directory of ["flat", "typescript"]) {
+  for (const directory of ["flat", "typescript", "v8"]) {
     it(`lints ${directory} fixtures through the built plugin`, async () => {
       const eslint = new ESLint({
         cwd: resolve(`examples/${directory}`),
@@ -76,7 +113,45 @@ describe("built package examples", () => {
       expect(invalid.messages.map((message) => message.ruleId)).toEqual([
         directory === "flat"
           ? "better-react-hook-form/no-conflicting-value-transforms"
-          : "better-react-hook-form/no-undefined-controller-default-value",
+          : directory === "typescript"
+            ? "better-react-hook-form/no-undefined-controller-default-value"
+            : "better-react-hook-form/usefieldarray-require-field-id-key",
+      ]);
+    });
+  }
+});
+
+describe("recommendedV8 preset", () => {
+  for (const extension of ["jsx", "tsx"]) {
+    it(`applies v8 rules and primitive field-array semantics in ${extension}`, async () => {
+      const eslint = new ESLint({
+        overrideConfigFile: true,
+        overrideConfig: [
+          ...flatConfigs.recommendedV8,
+          {
+            files: ["**/*.{jsx,tsx}"],
+            languageOptions: {
+              ...(extension === "tsx" ? { parser } : {}),
+              parserOptions: { ecmaFeatures: { jsx: true } },
+            },
+          },
+        ],
+      });
+      const [valid] = await eslint.lintText(
+        `import {Watch,useFieldArray} from 'react-hook-form';function Form(){const {fields,append}=useFieldArray({name:'tags'});append(null);return <><Watch name={['a']} render={([a])=><span>{a}</span>}/>{fields.map(f=><input key={f.key}/>)}</>;}`,
+        { filePath: `v8-valid.${extension}` },
+      );
+      expect(valid.messages).toEqual([]);
+      const [invalid] = await eslint.lintText(
+        `import {useEffect} from 'react';import {Watch,useFieldArray,useForm} from 'react-hook-form';function Form(){const {register,watch}=useForm();const {fields}=useFieldArray({name:'items',keyName:'customId'});useEffect(()=>{watch(()=>{});},[register]);return <><Watch names={['a']} render={([a])=><span>{a}</span>}/>{fields.map(f=><input key={f.id}/>)}</>;}`,
+        { filePath: `v8-invalid.${extension}` },
+      );
+      expect(invalid.messages.map((m) => m.ruleId).sort()).toEqual([
+        "better-react-hook-form/no-deprecated-watch-callback",
+        "better-react-hook-form/no-deprecated-watch-component-names-prop",
+        "better-react-hook-form/no-removed-field-array-key-name",
+        "better-react-hook-form/no-unstable-method-in-deps",
+        "better-react-hook-form/usefieldarray-require-field-id-key",
       ]);
     });
   }
@@ -91,7 +166,7 @@ it("lints JSX and TSX with every README flat-config recipe", async () => {
       (match[2].includes("export default") ||
         match[2].includes("module.exports")),
   );
-  expect(snippets).toHaveLength(4);
+  expect(snippets).toHaveLength(5);
   for (const [, language, snippet] of snippets) {
     let source = snippet
       .replaceAll(

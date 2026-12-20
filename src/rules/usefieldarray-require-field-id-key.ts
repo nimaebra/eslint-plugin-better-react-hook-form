@@ -1,6 +1,7 @@
 import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
+import { getReactHookFormVersion } from "../utils/settings.js";
 
 const CALLBACK_METHODS = new Set(["map", "flatMap"]);
 
@@ -73,18 +74,21 @@ export default createRule<[], "useFieldIdKey">({
           fields.call?.type !== "CallExpression"
         )
           return;
-        const keyOption = ast.objectProperty(
-          code,
-          fields.call.arguments[0],
-          "keyName",
-        );
-        if (!keyOption.known) return;
-        let key = "id";
-        if (keyOption.value && !ast.isUndefined(code, keyOption.value)) {
-          const value = ast.valueExpression(code, keyOption.value);
-          if (value.type !== "Literal" || typeof value.value !== "string")
-            return;
-          key = value.value;
+        const isV8 = getReactHookFormVersion(context.settings) === "8";
+        let key = isV8 ? "key" : "id";
+        if (!isV8) {
+          const keyOption = ast.objectProperty(
+            code,
+            fields.call.arguments[0],
+            "keyName",
+          );
+          if (!keyOption.known) return;
+          if (keyOption.value && !ast.isUndefined(code, keyOption.value)) {
+            const value = ast.valueExpression(code, keyOption.value);
+            if (value.type !== "Literal" || typeof value.value !== "string")
+              return;
+            key = value.value;
+          }
         }
         const callback = node.arguments[0];
         if (

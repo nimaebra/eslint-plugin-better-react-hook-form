@@ -33,8 +33,8 @@ jobs:
       - run: pnpm security:audit && pnpm check && pnpm test:coverage && pnpm audit --prod --audit-level=low
       - name: Verify packaged consumers
         run: |
-          for eslint in 9.0.0 '^9' 10.0.0 '^10'; do
-            for rhf in 7.55.0 '^7'; do
+          for eslint in 10.0.0 '^10'; do
+            for rhf in 7.55.0 '^7' 8.0.0-beta.6; do
               pnpm smoke:pack --eslint-version "$eslint" --rhf-version "$rhf"
             done
           done

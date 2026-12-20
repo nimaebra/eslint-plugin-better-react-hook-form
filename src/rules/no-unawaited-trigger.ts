@@ -8,7 +8,7 @@ export default createRule<[], "unawaitedTrigger">({
     docs: {
       description:
         "disallow using the Promise returned by trigger() directly as a boolean condition.",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

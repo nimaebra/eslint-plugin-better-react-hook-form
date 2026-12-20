@@ -2,7 +2,7 @@
 
 📝 Disallow calling reset() directly inside handleSubmit()'s onValid callback.
 
-💼 This rule is enabled in the 🌐 `all` config.
+💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the 🔒 `strict` config.
 
 <!-- end auto-generated rule header -->
 

@@ -102,5 +102,17 @@
   "no-inline-resolver-schema": {
     "valid": "import {useForm} from 'react-hook-form';const schema=z.object({});function Form(){return useForm({resolver:zodResolver(schema)});}",
     "invalid": "import {useForm} from 'react-hook-form';function Form(){return useForm({resolver:zodResolver(z.object({}))});}"
+  },
+  "no-unstable-method-in-deps": {
+    "valid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {reset}=useForm();useEffect(()=>{reset();},[reset]);return null;}",
+    "invalid": "import {useEffect} from 'react';import {useForm} from 'react-hook-form';function Form(){const {register}=useForm();useEffect(()=>{register('name');},[register]);return null;}"
+  },
+  "no-removed-field-array-key-name": {
+    "valid": "import {useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items'});return fields.length;}",
+    "invalid": "import {useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items',keyName:'customId'});return fields.length;}"
+  },
+  "no-deprecated-watch-component-names-prop": {
+    "valid": "import {Watch} from 'react-hook-form';const view=<Watch name={['a']} render={([a])=><span>{a}</span>}/>;",
+    "invalid": "import {Watch} from 'react-hook-form';const view=<Watch names={['a']} render={([a])=><span>{a}</span>}/>;"
   }
 }

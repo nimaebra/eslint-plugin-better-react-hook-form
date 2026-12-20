@@ -127,45 +127,53 @@ assert.equal(plugin.meta.version,'${pkg.version}');
 assert.equal(plugin.meta.namespace,'better-react-hook-form');
 assert.equal(plugin.rules,rules);
 assert.equal(plugin.configs,configs);
+assert.equal(plugin.configs,flatConfigs);
 const manifest=require('${pkg.name}/package.json');
+assert.deepEqual(manifest.dependencies??{},{});
 assert.equal(manifest.peerDependenciesMeta['react-hook-form'].optional,true);
 assert.equal(manifest.version,plugin.meta.version);
 const cjs=require('${pkg.name}');
 assert.equal(cjs.default.meta.version,plugin.meta.version);
 assert.deepEqual(Object.keys(cjs.rules),Object.keys(rules));
 assert.deepEqual(Object.keys(fixtures).sort(),Object.keys(rules).sort());
-for(const preset of ['recommended','strict','all']){
+for(const preset of ['recommended','strict','all','recommendedV8']){
  for(const extension of ['jsx','tsx']){
   const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...flatConfigs[preset],{files:['**/*.'+extension],languageOptions:{...(extension==='tsx'?{parser}:{}),parserOptions:{ecmaFeatures:{jsx:true}}}}]});
   for(const [name,fixture] of Object.entries(fixtures)){
-   const [valid]=await eslint.lintText(fixture.valid,{filePath:'valid.'+extension});
+   if(preset==='recommendedV8'&&name==='usefieldarray-require-field-id-key'){
+    const [v8Valid]=await eslint.lintText(fixture.valid.replace('field.id','field.key'),{filePath:'valid.'+extension});
+    assert.deepEqual(v8Valid.messages,[],preset+' valid '+name);
+    const [v8Invalid]=await eslint.lintText(fixture.valid,{filePath:'invalid.'+extension});
+    assert.deepEqual(v8Invalid.messages.map(({ruleId,severity})=>({ruleId,severity})),[{ruleId:'better-react-hook-form/'+name,severity:2}],preset+' invalid '+name);
+    continue;
+   }
+   const validCode=preset==='recommendedV8'&&name==='no-should-unregister-in-field-array'?fixture.valid.replace('f.id','f.key'):fixture.valid;
+   const invalidCode=preset==='recommendedV8'&&name==='no-should-unregister-in-field-array'?fixture.invalid.replace('f.id','f.key'):fixture.invalid;
+   const [valid]=await eslint.lintText(validCode,{filePath:'valid.'+extension});
    assert.deepEqual(valid.messages,[],preset+' valid '+name);
-   const [invalid]=await eslint.lintText(fixture.invalid,{filePath:'invalid.'+extension});
+   const [invalid]=await eslint.lintText(invalidCode,{filePath:'invalid.'+extension});
    const id='better-react-hook-form/'+name;
    const severity=flatConfigs[preset][0].rules[id];
    assert.deepEqual(invalid.messages.map(({ruleId,severity})=>({ruleId,severity})),severity?[{ruleId:id,severity:severity==='warn'?1:2}]:[],preset+' invalid '+name);
   }
  }
 }
+for(const extension of ['jsx','tsx']){
+ const v8=new ESLint({overrideConfigFile:true,overrideConfig:[...flatConfigs.recommendedV8,{files:['**/*.'+extension],languageOptions:{...(extension==='tsx'?{parser}:{}),parserOptions:{ecmaFeatures:{jsx:true}}}}]});
+ const [primValid]=await v8.lintText("import {useFieldArray} from 'react-hook-form';const {append}=useFieldArray({name:'tags'});append(null);",{filePath:'prim-valid.'+extension});
+ assert.deepEqual(primValid.messages,[],'recommendedV8 primitive null');
+ const [primInvalid]=await v8.lintText("import {useFieldArray} from 'react-hook-form';const {append}=useFieldArray({name:'tags'});append({});",{filePath:'prim-invalid.'+extension});
+ assert.deepEqual(primInvalid.messages.map(m=>m.ruleId),['better-react-hook-form/no-empty-usefieldarray-action'],'recommendedV8 empty object');
+}
 const cjsESLint=new ESLint({overrideConfigFile:true,overrideConfig:cjs.flatConfigs.recommended});
 const [cjsResult]=await cjsESLint.lintText(fixtures['no-conflicting-value-transforms'].invalid);
 assert.equal(cjsResult.messages[0]?.ruleId,'better-react-hook-form/no-conflicting-value-transforms');
-if(require('eslint/package.json').version.startsWith('9.')){
- const {LegacyESLint}=require('eslint/use-at-your-own-risk');
- const legacy=new LegacyESLint({useEslintrc:false,overrideConfig:{extends:['plugin:better-react-hook-form/all'],parserOptions:{ecmaVersion:2022,sourceType:'module',ecmaFeatures:{jsx:true}}}});
- for(const [name,fixture] of Object.entries(fixtures)){
-  const [valid]=await legacy.lintText(fixture.valid);
-  assert.deepEqual(valid.messages,[],'legacy valid '+name);
-  const [invalid]=await legacy.lintText(fixture.invalid);
-  assert.deepEqual(invalid.messages.map(m=>m.ruleId),['better-react-hook-form/'+name],'legacy invalid '+name);
- }
-}
 ${rhfVersion === "none" ? "assert.throws(()=>require.resolve('react-hook-form'),{code:'MODULE_NOT_FOUND'});" : ""}
-console.log('ESM/CJS, all rules/presets, JSX/TSX and legacy consumer checks passed');
+console.log('ESM/CJS, all rules/presets, JSX/TSX and recommendedV8 consumer checks passed');
 `,
   );
   run(process.execPath, ["smoke.mjs"]);
-  const types = `import plugin,{flatConfigs,configs,rules} from '${pkg.name}';\nimport type {ESLint,Linter} from 'eslint';\nconst p:ESLint.Plugin=plugin;\nconst c:Linter.Config[]=flatConfigs.recommended;\nvoid [p,c,configs,rules];\n`;
+  const types = `import plugin,{flatConfigs,configs,rules} from '${pkg.name}';\nimport type {ESLint,Linter} from 'eslint';\nconst p:ESLint.Plugin=plugin;\nconst c:Linter.Config[]=configs.recommended;\nconst f:Linter.Config[]=flatConfigs.recommended;\nconst v8:Linter.Config[]=flatConfigs.recommendedV8;\nvoid [p,c,f,v8,rules];\n`;
   for (const extension of ["mts", "cts"])
     writeFileSync(join(directory, `consumer.${extension}`), types);
   run(process.execPath, [

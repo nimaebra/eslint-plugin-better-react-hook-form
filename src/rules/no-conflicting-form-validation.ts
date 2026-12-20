@@ -22,7 +22,7 @@ export default createRule<[], "conflictingFormValidation">({
     docs: {
       description:
         "disallow combining resolver and form-level validate in useForm() or createFormControl().",
-      recommended: false,
+      recommended: true,
       requiresTypeChecking: false,
     },
     schema: [],

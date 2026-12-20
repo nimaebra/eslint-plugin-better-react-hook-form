@@ -42,14 +42,11 @@
     "dist"
   ],
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.18.0 || >=24.0.0"
   },
   "packageManager": "pnpm@11.28.9",
-  "dependencies": {
-    "@types/eslint": "^9.6.1"
-  },
   "scripts": {
-    "build": "tsup --config tsup.config.ts",
+    "build": "tsdown --config tsdown.config.ts",
     "branch:check": "validate-branch-name",
     "changeset": "changeset",
     "configs:check": "tsx scripts/configs.ts --check",
@@ -79,8 +76,8 @@
     "version-packages": "changeset version"
   },
   "peerDependencies": {
-    "eslint": "^9.0.0 || ^10.0.0",
-    "react-hook-form": ">=7.55.0 <8"
+    "eslint": "^10.0.0",
+    "react-hook-form": ">=7.55.0 <8 || >=8.0.0-beta.0 <9"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
@@ -101,7 +98,7 @@
     "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-hook-form": "^7.93.0",
-    "tsup": "^9.0.0",
+    "tsdown": "^0.23.11",
     "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",
