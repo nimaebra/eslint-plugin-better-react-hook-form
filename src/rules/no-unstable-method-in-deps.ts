@@ -61,8 +61,7 @@ export default createRule<[], "avoidUnstableMethod">({
           if (!element) continue;
           const binding = ast.origin(code, element);
           if (
-            binding &&
-            binding.path.length === 1 &&
+            binding?.path.length === 1 &&
             UNSTABLE_V8_METHODS.has(binding.path[0]) &&
             ast.isHook({ ...binding, path: [] }, ["useForm", "useFormContext"])
           ) {

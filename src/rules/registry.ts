@@ -38,6 +38,11 @@ import noRegisterRulesWithResolver from "./no-register-rules-with-resolver.js";
 import noFormMutationDuringRender from "./no-form-mutation-during-render.js";
 import noBareWatch from "./no-bare-watch.js";
 import noInlineResolverSchema from "./no-inline-resolver-schema.js";
+import noRegisterPropOverride from "./no-register-prop-override.js";
+import noDirectFieldsMutation from "./no-direct-fields-mutation.js";
+import noWatchInEventHandler from "./no-watch-in-event-handler.js";
+import noSetValueWholeFieldArray from "./no-set-value-whole-field-array.js";
+import noFormProviderMethodsProp from "./no-form-provider-methods-prop.js";
 
 export const ruleRegistry: readonly RuleRegistryEntry[] = [
   {
@@ -169,6 +174,17 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
   { name: "no-form-mutation-during-render", rule: noFormMutationDuringRender },
   { name: "no-bare-watch", rule: noBareWatch, strict: "warn" },
   { name: "no-inline-resolver-schema", rule: noInlineResolverSchema },
+  { name: "no-register-prop-override", rule: noRegisterPropOverride },
+  { name: "no-direct-fields-mutation", rule: noDirectFieldsMutation },
+  { name: "no-watch-in-event-handler", rule: noWatchInEventHandler },
+  {
+    name: "no-set-value-whole-field-array",
+    rule: noSetValueWholeFieldArray,
+  },
+  {
+    name: "no-form-provider-methods-prop",
+    rule: noFormProviderMethodsProp,
+  },
 ];
 export const rules = Object.fromEntries(
   ruleRegistry.map((entry) => [entry.name, entry.rule]),

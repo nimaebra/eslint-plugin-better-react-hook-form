@@ -13,6 +13,10 @@ tester.run("no-unsupported-controller-rules", rule, {
     `import { useController } from "react-hook-form"; function F() { return useController(...args); }`,
     `import { Controller } from "react-hook-form"; const v = <Controller name="age" rules={{ valueAsNumber: true, ...unknown }} render={({ field }) => <input {...field} />} />;`,
     `const Controller = () => null; const v = <Controller name="age" rules={{ valueAsNumber: true }} />;`,
+    `import { Controller } from "react-hook-form"; const v = <Controller name="age" rules={undefined} render={({ field }) => <input {...field} />} />;`,
+    `import { Controller } from "react-hook-form"; const v = <Controller name="age" render={({ field }) => <input {...field} />} />;`,
+    `import { useController } from "react-hook-form"; function F() { return useController({ name: "age" }); }`,
+    `import { useController } from "react-hook-form"; function F(useController) { return useController({ name: "age", rules: { valueAsNumber: true } }); }`,
   ],
   invalid: [
     {
@@ -38,6 +42,12 @@ tester.run("no-unsupported-controller-rules", rule, {
       code: `import * as RHF from "react-hook-form"; function F() { const rules = { setValueAs: (v) => v.trim() }; return <RHF.Controller name="name" rules={rules} render={({ field }) => <input {...field} />} />; }`,
       errors: [
         { messageId: "unsupportedControllerRule", data: { key: "setValueAs" } },
+      ],
+    },
+    {
+      code: `import * as RHF from "react-hook-form"; function F(base) { return RHF.useController({ name: "age", rules: { ...base, disabled: true } }); }`,
+      errors: [
+        { messageId: "unsupportedControllerRule", data: { key: "disabled" } },
       ],
     },
   ],

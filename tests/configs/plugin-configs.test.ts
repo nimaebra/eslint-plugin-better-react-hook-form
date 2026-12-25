@@ -22,14 +22,14 @@ describe("plugin API", () => {
       );
     }
   });
-  it("removes unsupported blanket restrictions and exports all 29 rules", () => {
+  it("removes unsupported blanket restrictions and exports all 34 rules", () => {
     for (const name of [
       "destructuring-formstate",
       "no-use-watch",
       "no-values-with-shouldunregister",
     ])
       expect(rules).not.toHaveProperty(name);
-    expect(Object.keys(rules)).toHaveLength(29);
+    expect(Object.keys(rules)).toHaveLength(34);
   });
   it("exposes promoted v2 recommended, strict, recommendedV8, and all presets", () => {
     const recommended = {
@@ -77,6 +77,11 @@ describe("plugin API", () => {
       "no-register-rules-with-resolver",
       "no-form-mutation-during-render",
       "no-inline-resolver-schema",
+      "no-register-prop-override",
+      "no-direct-fields-mutation",
+      "no-watch-in-event-handler",
+      "no-set-value-whole-field-array",
+      "no-form-provider-methods-prop",
     ]) {
       const id = `better-react-hook-form/${name}`;
       expect(rules).toHaveProperty(name);

@@ -29,8 +29,12 @@ function run(command: string, argv: string[], cwd = directory) {
       env: process.env,
     });
   } catch (error) {
-    if (error && typeof error === "object" && "stdout" in error)
-      process.stderr.write(String(error.stdout ?? ""));
+    if (error && typeof error === "object" && "stdout" in error) {
+      const stdout = error.stdout;
+      if (typeof stdout === "string" || Buffer.isBuffer(stdout)) {
+        process.stderr.write(stdout);
+      }
+    }
     throw error;
   }
 }
@@ -49,13 +53,13 @@ try {
       ],
       root,
     ),
-  ) as Array<{
+  ) as {
     filename: string;
     name: string;
     version: string;
     integrity: string;
-    files: Array<{ path: string }>;
-  }>;
+    files: { path: string }[];
+  }[];
   const [{ filename, name, version, integrity, files }] = packed;
   const required = new Set([
     "dist/index.mjs",

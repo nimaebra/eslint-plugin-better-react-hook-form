@@ -25,7 +25,7 @@ jobs:
       - name: Check PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | pnpm commitlint --config commitlint.pr.config.mjs --verbose
+        run: printf '%s\n' "$PR_TITLE" | pnpm commitlint --config commitlint.pr.config.ts --verbose
       - name: Check introduced commits
         env:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}

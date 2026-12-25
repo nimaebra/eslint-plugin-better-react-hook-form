@@ -104,7 +104,7 @@ export default createRule<[], "conditionalFormStateRead">({
   defaultOptions: [],
   create(context) {
     const code = context.sourceCode;
-    const stack: Array<{ node: FunctionNode; tracker: FunctionTracker }> = [];
+    const stack: { node: FunctionNode; tracker: FunctionTracker }[] = [];
     const instanceKeys = new Map<TSESTree.Node, number>();
     let nextId = 0;
 

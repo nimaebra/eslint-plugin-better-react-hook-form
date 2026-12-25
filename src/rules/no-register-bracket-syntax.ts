@@ -9,8 +9,8 @@ const VALID_DYNAMIC_DOT_PATH =
 
 function convertStatic(path: string): string | null {
   const converted = path
-    .replace(/\[(0|[1-9]\d*)\]/g, ".$1")
-    .replace(/\[(['"])([A-Za-z_$][\w$]*)\1\]/g, ".$2");
+    .replaceAll(/\[(0|[1-9]\d*)\]/g, ".$1")
+    .replaceAll(/\[(['"])([A-Za-z_$][\w$]*)\1\]/g, ".$2");
   return VALID_DOT_PATH.test(converted) ? converted : null;
 }
 
@@ -21,9 +21,9 @@ function convertDynamicTemplate(
 ): string | null {
   const joined = rawParts
     .join("\0")
-    .replace(/\[\0\]/g, ".\0")
-    .replace(/\[(0|[1-9]\d*)\]/g, ".$1")
-    .replace(/\[(['"])([A-Za-z_$][\w$]*)\1\]/g, ".$2");
+    .replaceAll("[\u{0}]", ".\0")
+    .replaceAll(/\[(0|[1-9]\d*)\]/g, ".$1")
+    .replaceAll(/\[(['"])([A-Za-z_$][\w$]*)\1\]/g, ".$2");
   if (!VALID_DYNAMIC_DOT_PATH.test(joined)) return null;
   const parts = joined.split("\0");
   if (parts.length !== expressions.length + 1) return null;

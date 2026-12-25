@@ -114,5 +114,25 @@
   "no-deprecated-watch-component-names-prop": {
     "valid": "import {Watch} from 'react-hook-form';const view=<Watch name={['a']} render={([a])=><span>{a}</span>}/>;",
     "invalid": "import {Watch} from 'react-hook-form';const view=<Watch names={['a']} render={([a])=><span>{a}</span>}/>;"
+  },
+  "no-register-prop-override": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {register}=useForm();return <input {...register('email')}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {register}=useForm();return <input {...register('email')} onChange={()=>{}}/>;}"
+  },
+  "no-direct-fields-mutation": {
+    "valid": "import {useFieldArray} from 'react-hook-form';function Form(){const {fields,append}=useFieldArray({name:'items'});append({name:''});return fields.length;}",
+    "invalid": "import {useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items'});fields.push({name:''});return fields.length;}"
+  },
+  "no-watch-in-event-handler": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {getValues}=useForm();return <button onClick={()=>getValues('email')}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {watch}=useForm();return <button onClick={()=>watch('email')}/>;}"
+  },
+  "no-set-value-whole-field-array": {
+    "valid": "import {useForm,useFieldArray} from 'react-hook-form';function Form(){const {control}=useForm();const {replace}=useFieldArray({control,name:'items'});return <button onClick={()=>replace([])}/>;}",
+    "invalid": "import {useForm,useFieldArray} from 'react-hook-form';function Form(){const {control,setValue}=useForm();useFieldArray({control,name:'items'});return <button onClick={()=>setValue('items',[])}/>;}"
+  },
+  "no-form-provider-methods-prop": {
+    "valid": "import {FormProvider,useForm} from 'react-hook-form';function Form(){const methods=useForm();return <FormProvider {...methods}><form/></FormProvider>;}",
+    "invalid": "import {FormProvider,useForm} from 'react-hook-form';function Form(){const methods=useForm();return <FormProvider methods={methods}><form/></FormProvider>;}"
   }
 }

@@ -29,10 +29,10 @@ function analyze<T>(
               inspect: {
                 create(context) {
                   return {
-                    Program(node) {
+                    Program(node: TSESTree.Program) {
                       result = inspect(
                         context.sourceCode as unknown as TSESLint.SourceCode,
-                        node as unknown as TSESTree.Program,
+                        node,
                       );
                     },
                   };

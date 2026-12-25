@@ -1,9 +1,13 @@
 allowBuilds:
   esbuild: true
 
+minimumReleaseAgeExclude:
+  - "@vitest/eslint-plugin@1.6.29"
+
 # Keep transitive tooling utilities on patched versions from npm audit.
 overrides:
   "brace-expansion@>=5.0.0 <5.0.12": ^5.0.12
+  "es-toolkit@>=1.26.0 <1.53.1": ^1.53.1
   "fast-uri@>=3.0.0 <3.1.9": ^3.1.9
   "js-yaml@>=4.0.0 <4.3.2": ^4.3.2
   "minimatch@>=10.0.0 <11.0.8": ^11.0.8

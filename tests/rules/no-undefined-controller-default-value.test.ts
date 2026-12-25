@@ -13,6 +13,7 @@ tester.run("no-undefined-controller-default-value", rule, {
     `import {Controller} from 'other';const x=<Controller defaultValue={undefined}/>;`,
     `import {useController} from 'react-hook-form';function A(useController){useController({defaultValue:undefined})}`,
     `import {useController} from 'react-hook-form';useController({defaultValue:null});`,
+    `import {useController} from 'react-hook-form';useController({defaultValue:undefined,defaultValue:''});`,
   ],
   invalid: [
     {
@@ -33,6 +34,14 @@ tester.run("no-undefined-controller-default-value", rule, {
     },
     {
       code: `import {Controller} from 'react-hook-form';const defaults={defaultValue:undefined};const x=<Controller {...defaults}/>;`,
+      errors: [{ messageId: "undefinedDefaultValue" }],
+    },
+    {
+      code: `import {Controller} from 'react-hook-form';const undef=undefined;const x=<Controller defaultValue={undef}/>;`,
+      errors: [{ messageId: "undefinedDefaultValue" }],
+    },
+    {
+      code: `import {Controller} from 'react-hook-form';const x=<Controller {...props} defaultValue={void 0}/>;`,
       errors: [{ messageId: "undefinedDefaultValue" }],
     },
   ],
