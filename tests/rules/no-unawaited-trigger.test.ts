@@ -35,5 +35,17 @@ tester.run("no-unawaited-trigger", rule, {
       code: `import * as RHF from "react-hook-form"; function F() { const { trigger } = RHF.useForm(); while (trigger("email")) {} }`,
       errors: [{ messageId: "unawaitedTrigger" }],
     },
+    {
+      code: `import { useForm } from "react-hook-form"; function F() { const { trigger } = useForm(); do {} while (trigger("email")); }`,
+      errors: [{ messageId: "unawaitedTrigger" }],
+    },
+    {
+      code: `import { useForm } from "react-hook-form"; function F() { const { trigger } = useForm(); for (; trigger("email"); ) {} }`,
+      errors: [{ messageId: "unawaitedTrigger" }],
+    },
+    {
+      code: `import { useForm } from "react-hook-form"; function F() { const { trigger } = useForm(); trigger("email") || fallback(); }`,
+      errors: [{ messageId: "unawaitedTrigger" }],
+    },
   ],
 });

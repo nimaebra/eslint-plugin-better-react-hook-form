@@ -55,8 +55,7 @@ export default createRule<[], "provideNonEmptyValue">({
       CallExpression(node) {
         const binding = ast.origin(code, node.callee);
         if (
-          !binding ||
-          binding.path.length !== 1 ||
+          binding?.path.length !== 1 ||
           !["append", "prepend", "insert", "update", "replace"].includes(
             binding.path[0],
           ) ||

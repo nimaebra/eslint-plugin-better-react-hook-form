@@ -1,4 +1,3 @@
-import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
 
@@ -54,7 +53,7 @@ export default createRule<[], "conflictingFormValidation">({
           isDefinedOption(code, validate)
         ) {
           context.report({
-            node: (validate.node ?? options) as TSESTree.Node,
+            node: validate.node ?? options,
             messageId: "conflictingFormValidation",
           });
         }

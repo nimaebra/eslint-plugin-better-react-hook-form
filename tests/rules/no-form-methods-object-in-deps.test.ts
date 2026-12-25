@@ -74,6 +74,18 @@ ruleTester.run("no-form-methods-object-in-deps", rule, {
         }
       `,
     },
+    {
+      code: `
+        import { useState } from "react";
+        import { useForm } from "react-hook-form";
+
+        function Example() {
+          const methods = useForm();
+
+          useState(() => methods, [methods]);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -179,6 +191,29 @@ ruleTester.run("no-form-methods-object-in-deps", rule, {
         {
           data: {
             hook: "useImperativeHandle",
+            name: "methods",
+          },
+          messageId: "avoidWholeMethodsObject",
+        },
+      ],
+    },
+    {
+      code: `
+        import { useLayoutEffect } from "react";
+        import { useForm } from "react-hook-form";
+
+        function Example() {
+          const methods = useForm();
+
+          useLayoutEffect(() => {
+            methods.reset();
+          }, [, methods]);
+        }
+      `,
+      errors: [
+        {
+          data: {
+            hook: "useLayoutEffect",
             name: "methods",
           },
           messageId: "avoidWholeMethodsObject",

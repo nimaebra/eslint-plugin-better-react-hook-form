@@ -102,11 +102,11 @@ export default createRule<[], "avoidShouldUnregisterInFieldArray">({
   defaultOptions: [],
   create(context) {
     const code = context.sourceCode;
-    const stack: Array<{
+    const stack: {
       node: FunctionNode;
       arrays: FieldArrayInfo[];
       controllers: ControllerInfo[];
-    }> = [];
+    }[] = [];
 
     function controlKeyFor(
       prop: ast.StaticProperty,

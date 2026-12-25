@@ -98,9 +98,15 @@ export default createRule<[], "duplicateFieldArray">({
           controlKey = binding.call!;
         }
         let controls = instances.get(body);
-        if (!controls) instances.set(body, (controls = new Map()));
+        if (!controls) {
+          controls = new Map();
+          instances.set(body, controls);
+        }
         let names = controls.get(controlKey);
-        if (!names) controls.set(controlKey, (names = new Set()));
+        if (!names) {
+          names = new Set();
+          controls.set(controlKey, names);
+        }
         if (names.has(fieldName))
           context.report({
             node,

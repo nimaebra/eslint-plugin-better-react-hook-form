@@ -151,6 +151,101 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
     },
+    {
+      name: "deeply chained row-preserving methods with TS assertions accept field.id",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields
+            .filter(Boolean)
+            .slice(0, 5)
+            .toSorted()
+            .map((field) => <input key={(field.id as string)!} />);
+        }
+      `,
+    },
+    {
+      name: "v7 dynamic keyName is skipped conservatively",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ keyName }: { keyName: string }) {
+          const { fields } = useFieldArray({ name: "contacts", keyName });
+
+          return fields.map((field, index) => <input key={index} />);
+        }
+      `,
+    },
+    {
+      name: "v7 spread options on useFieldArray skip conservatively",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example(opts: Record<string, unknown>) {
+          const { fields } = useFieldArray({ name: "contacts", ...opts });
+
+          return fields.map((field, index) => <input key={index} />);
+        }
+      `,
+    },
+    {
+      name: "non-function map callback and missing item param skip safely",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example(renderRow) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return [fields.map(renderRow), fields.map(() => <input />)];
+        }
+      `,
+    },
+    {
+      name: "computed key or finally return with valid field.id passes",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => {
+            try {
+              const id = field.id;
+              return <input key={id} />;
+            } finally {
+              // noop
+            }
+          });
+        }
+      `,
+    },
+    {
+      name: "unrelated variable key expression skips safely",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ getKey }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <input key={getKey(field)} />);
+        }
+      `,
+    },
+    {
+      name: "template literal with dynamic non-index key passes",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ getKey }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <input key={\`\${getKey(field)}-row\`} />);
+        }
+      `,
+    },
   ],
   invalid: [
     {
@@ -329,6 +424,38 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
       `,
       errors: [
         { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+      ],
+      output: null,
+    },
+    {
+      name: "flatMap returning a fragment is reported",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.flatMap((field) => <><input key={field.id} /></>);
+        }
+      `,
+      errors: [
+        { messageId: "useFieldIdKey", data: { item: "field", key: "id" } },
+      ],
+      output: null,
+    },
+    {
+      name: "TS satisfies expression on index key is reported",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={index satisfies number} />);
+        }
+      `,
+      errors: [
+        { messageId: "useFieldIdKey", data: { item: "field", key: "id" } },
       ],
       output: null,
     },

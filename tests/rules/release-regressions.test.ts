@@ -52,19 +52,17 @@ tester.run(
   rules["usefieldarray-require-field-id-key"],
   {
     valid: [
-      ...[
-        "let key=field.name;key=getKey(field);return <input key={key}/>;",
-        "let {name:key}=field;key=getKey(field);return <input key={key}/>;",
-        "field=getOtherRow();return <input key={field.name}/>;",
-        "field.name=field.id;return <input key={field.name}/>;",
-        "const alias=(field as any);alias.name=field.id;return <input key={field.name}/>;",
-        "index=getKey(field);return <input key={index}/>;",
-        "({name:field.name}=other);return <input key={field.name}/>;",
-      ].map(
-        (body) =>
-          `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({name:'users'});fields.map((field,index)=>{${body}});`,
-      ),
-    ],
+      "let key=field.name;key=getKey(field);return <input key={key}/>;",
+      "let {name:key}=field;key=getKey(field);return <input key={key}/>;",
+      "field=getOtherRow();return <input key={field.name}/>;",
+      "field.name=field.id;return <input key={field.name}/>;",
+      "const alias=(field as any);alias.name=field.id;return <input key={field.name}/>;",
+      "index=getKey(field);return <input key={index}/>;",
+      "({name:field.name}=other);return <input key={field.name}/>;",
+    ].map(
+      (body) =>
+        `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({name:'users'});fields.map((field,index)=>{${body}});`,
+    ),
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {name:key}=field;return <input key={key}/>;});`,
@@ -100,36 +98,32 @@ tester.run(
   rules["no-register-bracket-syntax"],
   {
     valid: [
-      ...[
-        "Object.assign(form, {register: replacement});",
-        "Object['assign'](form, replacement);",
-        "Object.defineProperty(form, 'register', {value: replacement});",
-        "Object.defineProperties(form, {register: {value: replacement}});",
-        "Object.setPrototypeOf(form, replacement);",
-        "Reflect.set(form, 'register', replacement);",
-        "Reflect.defineProperty(form, 'register', {value: replacement});",
-        "Reflect.deleteProperty(form, 'register');",
-        "Reflect.setPrototypeOf(form, replacement);",
-        "const alias = (form as any); Object.assign(alias, replacement);",
-      ].map(
-        (mutation) =>
-          `import {useForm} from 'react-hook-form'; const form=useForm(); ${mutation} form.register('users[0].name');`,
-      ),
-    ],
+      "Object.assign(form, {register: replacement});",
+      "Object['assign'](form, replacement);",
+      "Object.defineProperty(form, 'register', {value: replacement});",
+      "Object.defineProperties(form, {register: {value: replacement}});",
+      "Object.setPrototypeOf(form, replacement);",
+      "Reflect.set(form, 'register', replacement);",
+      "Reflect.defineProperty(form, 'register', {value: replacement});",
+      "Reflect.deleteProperty(form, 'register');",
+      "Reflect.setPrototypeOf(form, replacement);",
+      "const alias = (form as any); Object.assign(alias, replacement);",
+    ].map(
+      (mutation) =>
+        `import {useForm} from 'react-hook-form'; const form=useForm(); ${mutation} form.register('users[0].name');`,
+    ),
     invalid: [
-      ...[
-        "Object.assign({}, form);",
-        "Object.freeze(form);",
-        "constructor.inspect(form);",
-        "Object[method](form);",
-        "function Object() {} Object.assign(form, replacement);",
-        "const Reflect = {set() {}}; Reflect.set(form, 'register', replacement);",
-      ].map((source) => ({
-        code: `import {useForm} from 'react-hook-form';const form=useForm();${source}form.register('x[0]');`,
-        output: `import {useForm} from 'react-hook-form';const form=useForm();${source}form.register('x.0');`,
-        errors: [{ messageId: "avoidBracketSyntax" as const }],
-      })),
-    ],
+      "Object.assign({}, form);",
+      "Object.freeze(form);",
+      "constructor.inspect(form);",
+      "Object[method](form);",
+      "function Object() {} Object.assign(form, replacement);",
+      "const Reflect = {set() {}}; Reflect.set(form, 'register', replacement);",
+    ].map((source) => ({
+      code: `import {useForm} from 'react-hook-form';const form=useForm();${source}form.register('x[0]');`,
+      output: `import {useForm} from 'react-hook-form';const form=useForm();${source}form.register('x.0');`,
+      errors: [{ messageId: "avoidBracketSyntax" as const }],
+    })),
   },
 );
 
@@ -150,15 +144,13 @@ tester.run(
   rules["usefieldarray-require-field-id-key"],
   {
     valid: [
-      ...[
-        "const {nested}=field; nested.id=field.id;",
-        "const nested=field.nested; nested.id=field.id;",
-        "const {nested: alias}=field; Object.assign(alias,{id:field.id});",
-      ].map(
-        (mutation) =>
-          `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{${mutation}return <input key={field.nested.id}/>});`,
-      ),
-    ],
+      "const {nested}=field; nested.id=field.id;",
+      "const nested=field.nested; nested.id=field.id;",
+      "const {nested: alias}=field; Object.assign(alias,{id:field.id});",
+    ].map(
+      (mutation) =>
+        `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{${mutation}return <input key={field.nested.id}/>});`,
+    ),
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {nested}=field;return <input key={nested.id}/>});`,
@@ -192,12 +184,10 @@ tester.run(
       `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map((field,undefined)=><input key={getKey(undefined)}/>);`,
       `import {useFieldArray} from 'react-hook-form';function Component(undefined){const {fields}=useFieldArray({});return fields.map(field=><input key={undefined}/>);}`,
     ],
-    invalid: [
-      ...["undefined", "void 0", "missing"].map((value) => ({
-        code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});const missing=undefined;fields.map(field=><input key={${value}}/>);`,
-        errors: [{ messageId: "useFieldIdKey" as const }],
-      })),
-    ],
+    invalid: ["undefined", "void 0", "missing"].map((value) => ({
+      code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});const missing=undefined;fields.map(field=><input key={${value}}/>);`,
+      errors: [{ messageId: "useFieldIdKey" as const }],
+    })),
   },
 );
 

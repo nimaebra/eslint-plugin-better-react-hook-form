@@ -1,5 +1,4 @@
 const prettier = require("prettier");
-const prettierConfig = require("./.prettierrc.json");
 
 /** @type {import('eslint-doc-generator').GenerateOptions} */
 module.exports = {
@@ -12,6 +11,7 @@ module.exports = {
       return content;
     }
 
+    const prettierConfig = (await prettier.resolveConfig(path)) ?? {};
     return prettier.format(content, {
       ...prettierConfig,
       parser: "markdown",

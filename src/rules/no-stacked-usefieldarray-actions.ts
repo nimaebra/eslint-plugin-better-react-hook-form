@@ -94,7 +94,7 @@ export default createRule<[], "avoidStackingActions">({
       call: TSESTree.Node | null | undefined,
       allowed = ACTIONS,
     ) {
-      if (!call || call.type !== "CallExpression") return null;
+      if (call?.type !== "CallExpression") return null;
       const binding = ast.origin(code, call.callee);
       if (
         !binding?.call ||

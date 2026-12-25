@@ -57,6 +57,7 @@ ruleTester.run("no-deprecated-watch-component-names-prop", rule, {
       code: `import { Watch } from "react-hook-form";
              const view = <Watch names={["a"]} name={["b"]} render={([v]) => <span>{v}</span>} />;`,
       errors: [{ messageId: "useNameProp" }],
+      output: null,
     },
     // Unknown spread might already supply name: report without autofix
     {
@@ -65,12 +66,14 @@ ruleTester.run("no-deprecated-watch-component-names-prop", rule, {
                return <Watch {...props} names={["a"]} render={(v) => <span>{String(v)}</span>} />;
              }`,
       errors: [{ messageId: "useNameProp" }],
+      output: null,
     },
     // names passed via local spread object: report on opening element without autofix
     {
       code: `import { Watch } from "react-hook-form";
              const view = <Watch {...{ names: ["a"] }} render={(v) => <span>{String(v)}</span>} />;`,
       errors: [{ messageId: "useNameProp" }],
+      output: null,
     },
   ],
 });

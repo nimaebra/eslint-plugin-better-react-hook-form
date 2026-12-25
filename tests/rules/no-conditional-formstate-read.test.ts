@@ -15,6 +15,13 @@ tester.run("no-conditional-formstate-read", rule, {
     `import { useForm } from "react-hook-form"; function F() { const { formState } = useForm(); const { isValid } = formState; return cond ? formState.isValid : isValid; }`,
     `function F({ formState, cond }) { return cond && formState.isValid; }`,
     `import { useForm } from "react-hook-form"; function F() { const { formState } = useForm(); const { isValid = false } = formState; return cond && formState.isValid; }`,
+    `import { useForm } from "react-hook-form"; function F() { const { formState: { errors = {} } = {} } = useForm(); return cond && errors; }`,
+    `import { useForm } from "react-hook-form"; function F() { const { formState } = useForm(); const check = () => formState.isValid; return <button onClick={check} />; }`,
+    `import { useForm } from "react-hook-form"; const { formState } = useForm(); const ok = cond && formState.isValid;`,
+    `import { useForm } from "react-hook-form"; function F({ cond }) { const { formState: { errors = {} } = {} } = useForm(); return cond && errors; }`,
+    `import { useForm } from "react-hook-form"; function F({ cond }) { const { formState: { ...rest } } = useForm(); return cond && rest; }`,
+    `import { useForm } from "react-hook-form"; function F({ cond }) { const { [dynamicKey]: val } = useForm(); return cond && val; }`,
+    `import { useForm } from "react-hook-form"; function F({ cond }) { const { formState } = useForm(); return cond && formState.unknownCustom; }`,
   ],
   invalid: [
     {
@@ -42,6 +49,18 @@ tester.run("no-conditional-formstate-read", rule, {
           messageId: "conditionalFormStateRead",
           data: { name: "touchedFields" },
         },
+      ],
+    },
+    {
+      code: `import { useForm } from "react-hook-form"; function F({ cond }) { const a = useForm(); const b = useForm(); const d = a.formState.isDirty; return cond && b.formState.isDirty; }`,
+      errors: [
+        { messageId: "conditionalFormStateRead", data: { name: "isDirty" } },
+      ],
+    },
+    {
+      code: `import { useForm } from "react-hook-form"; function F({ cond }) { const a = useForm(); const b = useForm(); return (a.formState.isDirty ? b.formState.isDirty : false) && a.formState.isDirty; }`,
+      errors: [
+        { messageId: "conditionalFormStateRead", data: { name: "isDirty" } },
       ],
     },
   ],

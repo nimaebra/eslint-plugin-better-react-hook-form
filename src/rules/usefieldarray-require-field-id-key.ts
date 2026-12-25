@@ -27,7 +27,7 @@ export default createRule<[], "useFieldIdKey">({
 
     function roots(
       node: TSESTree.Node,
-    ): Array<TSESTree.JSXElement | TSESTree.JSXFragment> {
+    ): (TSESTree.JSXElement | TSESTree.JSXFragment)[] {
       node = ast.unwrap(node);
       if (node.type === "JSXElement" || node.type === "JSXFragment")
         return [node];
@@ -42,7 +42,7 @@ export default createRule<[], "useFieldIdKey">({
 
     function returns(
       node: TSESTree.Node,
-    ): Array<TSESTree.JSXElement | TSESTree.JSXFragment> {
+    ): (TSESTree.JSXElement | TSESTree.JSXFragment)[] {
       if (node.type === "ReturnStatement")
         return node.argument ? roots(node.argument) : [];
       if (node.type === "BlockStatement") return node.body.flatMap(returns);

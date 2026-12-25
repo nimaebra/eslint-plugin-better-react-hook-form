@@ -15,5 +15,16 @@
     "types": ["node", "vitest/globals"],
     "rootDir": "."
   },
-  "include": ["src", "tests", "scripts", "tsdown.config.ts", "vitest.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "scripts",
+    "tsdown.config.ts",
+    "vitest.config.ts",
+    "eslint.config.ts",
+    "prettier.config.ts",
+    "commitlint.config.ts",
+    "commitlint.pr.config.ts",
+    "lint-staged.config.ts"
+  ]
 }

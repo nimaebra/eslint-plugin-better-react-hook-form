@@ -65,7 +65,7 @@ pnpm smoke:pack --eslint-version '^10' --rhf-version 8.0.0-beta.6
 Choose a documented API mistake with a useful, precise diagnostic. Link the official docs or recurring upstream evidence. Do not encode temporary library regressions or performance preferences as universal correctness failures. Review the [audit](docs/rule-audit.md) before proposing a rule.
 
 1. Add a rule through the shared `createRule` helper and use lexical binding resolution.
-2. Register it in the rule registry. Declare recommended or strict-only severity explicitly; `strict` inherits recommended rules, and `all` includes every rule as an error. New v1 rules omit both severities so existing recommended/strict presets stay fixed.
+2. Register it in the rule registry. Declare recommended, recommendedV8, or strict-only severity explicitly; `strict` inherits recommended rules, and `all` includes every rule as an error. New v2 minor rules omit those severities so existing `recommended`, `strict`, and `recommendedV8` presets stay fixed.
 3. Add RuleTester coverage for valid/invalid usage, aliases, shadowing, reassignment, member calls, and unknown spreads as applicable.
 4. Add a rule document with rationale, examples, limitations, and primary-source links. Preserve generated header markers.
 5. Update examples for changed presets; regenerate docs with `pnpm docs:build` and run `pnpm check`.
@@ -78,18 +78,20 @@ Use `<type>/<kebab-case-description>` branches, such as `fix/field-array-keys`. 
 
 Commits and PR titles follow Conventional Commits: `<type>[optional scope]: <description>`. Types include feat, fix, docs, style, refactor, perf, test, build, ci, chore, and revert. Use lowercase scopes and subjects of at most 100 characters. Mark breaking changes with `!` and explain migration.
 
+Tooling configurations use TypeScript (`eslint.config.ts`, `prettier.config.ts`, `commitlint.config.ts`, `commitlint.pr.config.ts`, `lint-staged.config.ts`).
+
 ```sh
 git fetch origin main
 pnpm conventions:check
 ```
 
-Optional local hooks can be enabled with `pnpm hooks:install`. This changes this clone's `core.hooksPath`; integrate the two hook commands yourself if you already have custom hooks. Hooks are not installed as a package lifecycle side effect. CI enforces branch names, PR titles, and introduced commit messages independently.
+Optional local hooks can be enabled with `pnpm hooks:install`. This changes this clone's `core.hooksPath`; the `pre-commit` hook runs `pnpm branch:check` and `pnpm exec lint-staged`, and `commit-msg` runs `pnpm commitlint --edit "$1"`. Hooks are not installed as a package lifecycle side effect. CI enforces branch names, PR titles, and introduced commit messages independently.
 
 ## Changesets and releases
 
 For public behavior changes, add a changeset with `pnpm changeset`. Internal-only documentation, tooling, or tests need no package bump unless they affect consumers. Generated version PRs use `chore(release): release packages`.
 
-Follow the [versioning policy](README.md#versioning). Preserve existing recommended/strict preset membership and severity throughout v1. New rules can ship as opt-in rules and join `all` in minor releases; preset promotions require a major release. Document changes to the diagnostic scope of existing rules in release notes.
+Follow the [versioning policy](README.md#versioning). Preserve existing `recommended`, `strict`, and `recommendedV8` preset membership and severity throughout v2. New rules can ship as opt-in rules and join `all` in minor releases; preset promotions require a major release. Document changes to the diagnostic scope of existing rules in release notes.
 
 Ordinary pushes to main validate the package and maintain a Changesets version PR. They never publish npm packages, push release tags, or create GitHub releases. Merge a version PR before publishing its prepared version.
 

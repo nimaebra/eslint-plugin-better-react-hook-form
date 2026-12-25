@@ -1,16 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { ESLint } from "eslint";
+import { ESLint, type Linter } from "eslint";
 import { resolve } from "node:path";
 import parser from "@typescript-eslint/parser";
 import cases from "../../examples/rule-cases.json";
 import { pathToFileURL } from "node:url";
 import type { BetterReactHookFormPlugin } from "../../src/types.js";
-const {
-  flatConfigs,
-  rules,
-}: Pick<BetterReactHookFormPlugin, "flatConfigs" | "rules"> = await import(
+const { flatConfigs, rules } = (await import(
   pathToFileURL(resolve("dist/index.mjs")).href
-);
+)) as Pick<BetterReactHookFormPlugin, "flatConfigs" | "rules">;
 
 describe("every built rule through each preset", () => {
   it("has consumer fixtures for every exported rule", () => {
@@ -38,36 +35,19 @@ describe("every built rule through each preset", () => {
               },
             ],
           });
-          if (
+          const isV8FieldId =
             preset === "recommendedV8" &&
-            name === "usefieldarray-require-field-id-key"
-          ) {
-            const [valid] = await eslint.lintText(
-              fixture.valid.replace("field.id", "field.key"),
-              { filePath: `valid.${extension}` },
-            );
-            expect(valid.messages).toEqual([]);
-            const [invalid] = await eslint.lintText(fixture.valid, {
-              filePath: `invalid.${extension}`,
-            });
-            expect(
-              invalid.messages.map(({ ruleId, severity }) => ({
-                ruleId,
-                severity,
-              })),
-            ).toEqual([
-              { ruleId: `better-react-hook-form/${name}`, severity: 2 },
-            ]);
-            return;
-          }
-          const validCode =
-            preset === "recommendedV8" &&
-            name === "no-should-unregister-in-field-array"
+            name === "usefieldarray-require-field-id-key";
+          const validCode = isV8FieldId
+            ? fixture.valid.replace("field.id", "field.key")
+            : preset === "recommendedV8" &&
+                name === "no-should-unregister-in-field-array"
               ? fixture.valid.replace("f.id", "f.key")
               : fixture.valid;
-          const invalidCode =
-            preset === "recommendedV8" &&
-            name === "no-should-unregister-in-field-array"
+          const invalidCode = isV8FieldId
+            ? fixture.valid
+            : preset === "recommendedV8" &&
+                name === "no-should-unregister-in-field-array"
               ? fixture.invalid.replace("f.id", "f.key")
               : fixture.invalid;
           const [valid] = await eslint.lintText(validCode, {
@@ -78,7 +58,9 @@ describe("every built rule through each preset", () => {
             filePath: `invalid.${extension}`,
           });
           const id = `better-react-hook-form/${name}`;
-          const severity = flatConfigs[preset][0].rules?.[id];
+          const severity = isV8FieldId
+            ? "error"
+            : flatConfigs[preset][0].rules?.[id];
           expect(
             invalid.messages.map(({ ruleId, severity }) => ({
               ruleId,
@@ -104,10 +86,10 @@ describe("built package examples", () => {
       });
       const results = await eslint.lintFiles(["src/*"]);
       const valid = results.find((result) =>
-        /\/valid\./.test(result.filePath),
+        result.filePath.includes("/valid."),
       )!;
       const invalid = results.find((result) =>
-        /\/invalid\./.test(result.filePath),
+        result.filePath.includes("/invalid."),
       )!;
       expect(valid.messages).toEqual([]);
       expect(invalid.messages.map((message) => message.ruleId)).toEqual([
@@ -183,9 +165,9 @@ it("lints JSX and TSX with every README flat-config recipe", async () => {
       );
     if (language === "cjs")
       source = `import {createRequire} from 'node:module';const require=createRequire(${JSON.stringify(pathToFileURL(resolve("README.md")).href)});const module={exports:{}};\n${source}\nexport default module.exports;`;
-    const { default: config } = await import(
+    const { default: config } = (await import(
       `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
-    );
+    )) as { default: Linter.Config[] };
     const eslint = new ESLint({
       overrideConfigFile: true,
       overrideConfig: config,
