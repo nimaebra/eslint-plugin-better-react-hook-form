@@ -1,15 +1,21 @@
 import type { Linter, ESLint } from "eslint";
-import type {
-  BetterReactHookFormSettings,
-  CustomHookTarget,
-  ReactHookFormVersion,
-} from "./utils/settings.js";
 
-export type {
-  BetterReactHookFormSettings,
-  CustomHookTarget,
-  ReactHookFormVersion,
-};
+export type ReactHookFormVersion = "7" | "8";
+
+export type CustomHookTarget =
+  | "useForm"
+  | "useFormContext"
+  | "useController"
+  | "useFieldArray"
+  | "useFormState"
+  | "useWatch"
+  | "createFormControl";
+
+export interface BetterReactHookFormSettings {
+  reactHookFormVersion?: ReactHookFormVersion | 7 | 8;
+  importSources?: readonly string[];
+  customHooks?: Partial<Record<CustomHookTarget, readonly string[]>>;
+}
 
 export type PresetName =
   "recommended" | "strict" | "all" | "recommendedV8" | "strictV8";

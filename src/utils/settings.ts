@@ -1,21 +1,5 @@
 import type { SourceCode } from "./ast.js";
-
-export type ReactHookFormVersion = "7" | "8";
-
-export type CustomHookTarget =
-  | "useForm"
-  | "useFormContext"
-  | "useController"
-  | "useFieldArray"
-  | "useFormState"
-  | "useWatch"
-  | "createFormControl";
-
-export interface BetterReactHookFormSettings {
-  reactHookFormVersion?: ReactHookFormVersion | 7 | 8;
-  importSources?: readonly string[];
-  customHooks?: Partial<Record<CustomHookTarget, readonly string[]>>;
-}
+import type { CustomHookTarget, ReactHookFormVersion } from "../types.js";
 
 export interface ResolvedPluginSettings {
   reactHookFormVersion: ReactHookFormVersion;
