@@ -260,7 +260,28 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           });
         }
       `,
-      errors: [{ messageId: "useFieldIdKey", line: 7 }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          line: 7,
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+        function Example({ editing }) {
+          const { fields } = useFieldArray({ name: "contacts", keyName: undefined });
+          return fields.map((field, index) => {
+            if (editing) return <input key={field.id} />;
+            else return <span key={field.id} />;
+          });
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -274,7 +295,26 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           return fields.map((field, index) => <input key={index} />);
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -288,7 +328,26 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           return contactFields.map((contact) => <input key={contact.email} />);
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "contact", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields: contactFields } = useFieldArray({ name: "contacts" });
+
+          return contactFields.map((contact) => <input key={contact.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -304,7 +363,28 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           });
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "row", key: "id" },
+              output: `
+        import * as RHF from "react-hook-form";
+
+        function Example() {
+          const fieldArray = RHF.useFieldArray({ name: "contacts" });
+
+          return fieldArray.fields.map((row) => {
+            return <input key={row.id} />;
+          });
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -318,7 +398,26 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           return fields.map((field, index) => <input key={\`row-\${index}\`} />);
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -334,7 +433,28 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           ));
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => (
+            <input key={field.id} />
+          ));
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -359,7 +479,37 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           });
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ mode }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.filter(Boolean).flatMap((field) => {
+            try {
+              switch (mode) {
+                case "a":
+                  return <input key={field.id} />;
+                default:
+                  return <input key={field.id} />;
+              }
+            } catch {
+              return null;
+            }
+          });
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -373,7 +523,26 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           return fields.map((field) => fallback || <input />);
         }
       `,
-      errors: [{ messageId: "useFieldIdKey" }],
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example({ fallback }) {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => fallback || <input key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
       output: null,
     },
     {
@@ -389,7 +558,25 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
       errors: [
-        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "key" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "key" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <input key={field.key} />);
+        }
+      `,
+            },
+          ],
+        },
       ],
       output: null,
     },
@@ -406,7 +593,25 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
       errors: [
-        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "key" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "key" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={field.key} />);
+        }
+      `,
+            },
+          ],
+        },
       ],
       output: null,
     },
@@ -423,7 +628,25 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
         }
       `,
       errors: [
-        { messageId: "useFieldIdKey", data: { item: "field", key: "key" } },
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "key" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "key" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts", keyName: "customId" });
+
+          return fields.map((field) => <input key={field.key} />);
+        }
+      `,
+            },
+          ],
+        },
       ],
       output: null,
     },
@@ -452,6 +675,108 @@ ruleTester.run("usefieldarray-require-field-id-key", rule, {
           const { fields } = useFieldArray({ name: "contacts" });
 
           return fields.map((field, index) => <input key={index satisfies number} />);
+        }
+      `,
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "id" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "suggests replacing an invalid key prop on a JSX element",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={index} />);
+        }
+      `,
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "id" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field, index) => <input key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "suggests inserting key after TSX generic type arguments",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <Row<Item> />);
+        }
+      `,
+      errors: [
+        {
+          messageId: "useFieldIdKey",
+          data: { item: "field", key: "id" },
+          suggestions: [
+            {
+              messageId: "useGeneratedKey",
+              data: { item: "field", key: "id" },
+              output: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map((field) => <Row<Item> key={field.id} />);
+        }
+      `,
+            },
+          ],
+        },
+      ],
+      output: null,
+    },
+    {
+      name: "omits suggestion when row parameter is destructured",
+      code: `
+        import { useFieldArray } from "react-hook-form";
+
+        function Example() {
+          const { fields } = useFieldArray({ name: "contacts" });
+
+          return fields.map(({ email }) => <input key={email} />);
         }
       `,
       errors: [

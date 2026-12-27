@@ -46,7 +46,18 @@ tester.run(
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=><input/>);`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "id" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=><input key={field.id}/>);`,
+              },
+            ],
+          },
+        ],
       },
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=><><input/></>);`,
@@ -54,7 +65,18 @@ tester.run(
       },
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({keyName:'key'});fields.map(field=><input key={field.id}/>);`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "key" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({keyName:'key'});fields.map(field=><input key={field.key}/>);`,
+              },
+            ],
+          },
+        ],
       },
     ],
   },

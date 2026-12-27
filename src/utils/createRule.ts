@@ -1,4 +1,5 @@
 import type { TSESLint } from "@typescript-eslint/utils";
+import { setSourceSettings } from "./settings.js";
 
 export interface BetterReactHookFormDocs {
   description: string;
@@ -62,6 +63,7 @@ export function createRule<
       },
     },
     create(context) {
+      setSourceSettings(context.sourceCode, context.settings);
       const options = (
         context.options.length ? context.options : resolvedDefaultOptions
       ) as Readonly<Options>;

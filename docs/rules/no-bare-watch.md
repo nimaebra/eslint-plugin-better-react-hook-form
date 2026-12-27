@@ -2,7 +2,7 @@
 
 📝 Disallow unscoped watch() calls that subscribe the component to all form changes.
 
-💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the 🔒 `strict` config.
+💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: 🔒 `strict`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

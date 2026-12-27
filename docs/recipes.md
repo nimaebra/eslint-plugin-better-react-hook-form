@@ -23,7 +23,38 @@ export default tseslint.config(
 );
 ```
 
-To evaluate all rules (including opt-in correctness checks), replace `flatConfigs.recommended` with `flatConfigs.all` or override individual rules after the preset.
+To evaluate all rules (including opt-in correctness checks), replace `flatConfigs.recommended` with `flatConfigs.all` or override individual rules after the preset. For React Hook Form v8 projects, use `flatConfigs.recommendedV8` or `flatConfigs.strictV8`.
+
+## Custom Wrapper Hooks and Re-Export Modules
+
+If your app re-exports React Hook Form from an internal package or wraps RHF hooks in custom hooks, declare them in ESLint shared settings so every rule analyzes them automatically:
+
+```js
+// eslint.config.mjs
+import betterReactHookForm from "eslint-plugin-better-react-hook-form";
+
+export default [
+  ...betterReactHookForm.flatConfigs.recommended,
+  {
+    settings: {
+      "better-react-hook-form": {
+        importSources: ["@acme/forms"],
+        customHooks: {
+          useForm: ["useAppForm"],
+          useFormContext: ["useAppFormContext"],
+          useController: ["useAppController"],
+          useFieldArray: ["useAppFieldArray"],
+          useFormState: ["useAppFormState"],
+          useWatch: ["useAppWatch"],
+          createFormControl: ["createAppFormControl"],
+        },
+      },
+    },
+  },
+];
+```
+
+Shadowed parameters, type-only imports, and reassigned bindings are still ignored conservatively.
 
 ## Next.js (Flat Config)
 
@@ -77,7 +108,7 @@ Methods and controls returned by `createFormControl()` (both `form.register` and
 
 This plugin enforces **zero-false-positive local static analysis** and skips cases it cannot prove within a single file:
 
-1. **Custom hook wrappers (`useCustomForm()`)**: Rules only track bindings imported directly from `"react-hook-form"`. Wrapper hooks from other modules are skipped.
+1. **Unconfigured custom hook wrappers (`useCustomForm()`)**: By default, rules only track bindings imported directly from `"react-hook-form"`. Register wrapper hooks and re-export modules via `settings["better-react-hook-form"].customHooks` and `importSources` to enable analysis.
 2. **Mutated bindings or unknown spreads**: If you reassign a method (`form.register = ...`), mutate it via `Object.assign` / `Reflect.set`, or spread an unknown object (`{ ...props }`) after known properties, tracking stops conservatively.
 3. **Type-only imports**: `import type { useForm }` does not create runtime calls and is ignored.
 4. **Conditional or cross-component instances**: Rules like `no-duplicate-usefieldarray` only inspect unconditional direct calls within the same function body and skip conditional branches or child components.

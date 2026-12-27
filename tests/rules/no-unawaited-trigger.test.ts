@@ -47,5 +47,24 @@ tester.run("no-unawaited-trigger", rule, {
       code: `import { useForm } from "react-hook-form"; function F() { const { trigger } = useForm(); trigger("email") || fallback(); }`,
       errors: [{ messageId: "unawaitedTrigger" }],
     },
+    {
+      code: `import { useForm } from "react-hook-form"; async function F() { const { trigger } = useForm(); if (trigger("email")) save(); }`,
+      errors: [
+        {
+          messageId: "unawaitedTrigger",
+          suggestions: [
+            {
+              messageId: "addAwait",
+              output: `import { useForm } from "react-hook-form"; async function F() { const { trigger } = useForm(); if (await trigger("email")) save(); }`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Wrapped in TS assertion inside async function: omit suggestion conservatively
+      code: `import { useForm } from "react-hook-form"; async function F() { const { trigger } = useForm(); if (trigger("email") as unknown as boolean) save(); }`,
+      errors: [{ messageId: "unawaitedTrigger" }],
+    },
   ],
 });

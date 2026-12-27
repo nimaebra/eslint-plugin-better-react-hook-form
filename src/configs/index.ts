@@ -7,6 +7,7 @@ export const presetNames: readonly PresetName[] = [
   "strict",
   "all",
   "recommendedV8",
+  "strictV8",
 ];
 export function createFlatConfigs(plugin: ESLint.Plugin): FlatConfigMap {
   return Object.fromEntries(
@@ -17,7 +18,7 @@ export function createFlatConfigs(plugin: ESLint.Plugin): FlatConfigMap {
           name: `better-react-hook-form/${name}`,
           plugins: { "better-react-hook-form": plugin },
           rules: presetRules(name),
-          ...(name === "recommendedV8"
+          ...(name === "recommendedV8" || name === "strictV8"
             ? {
                 settings: {
                   "better-react-hook-form": { reactHookFormVersion: "8" },

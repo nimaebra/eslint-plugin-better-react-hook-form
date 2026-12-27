@@ -2,7 +2,7 @@
 
 📝 Disallow unstable React Hook Form v8 methods in React hook dependency arrays.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, 8️⃣ `recommendedV8`.
+💼 This rule is enabled in the following configs: 🌐 `all`, 8️⃣ `recommendedV8`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

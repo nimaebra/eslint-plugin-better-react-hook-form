@@ -2,7 +2,9 @@
 
 📝 Require returning or capturing the unsubscribe function from subscribe() inside effects.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`, 🛡️ `strictV8`.
+
+💡 This rule is manually fixable by [editor suggestions](https://eslint.org/docs/latest/use/core-concepts#rule-suggestions).
 
 <!-- end auto-generated rule header -->
 
@@ -69,7 +71,7 @@ function Form() {
 
 ## Limitations and fixes
 
-Resolves `subscribe()` from `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`) inside direct callbacks of React `useEffect`, `useLayoutEffect`, and `useInsertionEffect`. Returning the cleanup function, assigning it to a variable, or passing it to a cleanup helper is allowed. Indirect effect wrappers, nested callbacks, and shadowed/mutated methods are skipped. No automatic fix changes subscription ownership.
+Resolves `subscribe()` from `useForm`, `useFormContext`, and `createFormControl` (`>=7.55.0`) inside direct callbacks of React `useEffect`, `useLayoutEffect`, and `useInsertionEffect`. Returning the cleanup function, assigning it to a variable, or passing it to a cleanup helper is allowed. Indirect effect wrappers, nested callbacks, and shadowed/mutated methods are skipped. No automatic fix changes subscription ownership. Offers an editor suggestion to prepend `return ` when the call is the last statement of the effect callback and the block contains no other `return` statements.
 
 All analysis is local to a file and resolves lexical bindings. Uncertain relationships are skipped. No type information is required.
 

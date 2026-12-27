@@ -18,6 +18,7 @@ describe("every built rule through each preset", () => {
     "strict",
     "all",
     "recommendedV8",
+    "strictV8",
   ] as const) {
     for (const extension of ["jsx", "tsx"]) {
       for (const [name, fixture] of Object.entries(cases)) {
@@ -35,19 +36,18 @@ describe("every built rule through each preset", () => {
               },
             ],
           });
+          const isV8Preset =
+            preset === "recommendedV8" || preset === "strictV8";
           const isV8FieldId =
-            preset === "recommendedV8" &&
-            name === "usefieldarray-require-field-id-key";
+            isV8Preset && name === "usefieldarray-require-field-id-key";
           const validCode = isV8FieldId
             ? fixture.valid.replace("field.id", "field.key")
-            : preset === "recommendedV8" &&
-                name === "no-should-unregister-in-field-array"
+            : isV8Preset && name === "no-should-unregister-in-field-array"
               ? fixture.valid.replace("f.id", "f.key")
               : fixture.valid;
           const invalidCode = isV8FieldId
             ? fixture.valid
-            : preset === "recommendedV8" &&
-                name === "no-should-unregister-in-field-array"
+            : isV8Preset && name === "no-should-unregister-in-field-array"
               ? fixture.invalid.replace("f.id", "f.key")
               : fixture.invalid;
           const [valid] = await eslint.lintText(validCode, {
