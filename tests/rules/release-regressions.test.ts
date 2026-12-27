@@ -66,11 +66,33 @@ tester.run(
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {name:key}=field;return <input key={key}/>;});`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "id" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {name:key}=field;return <input key={field.id}/>;});`,
+              },
+            ],
+          },
+        ],
       },
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map((field,index)=>{const key=index;return <input key={key}/>;});`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "id" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map((field,index)=>{const key=index;return <input key={field.id}/>;});`,
+              },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -154,7 +176,18 @@ tester.run(
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {nested}=field;return <input key={nested.id}/>});`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "id" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});fields.map(field=>{const {nested}=field;return <input key={field.id}/>});`,
+              },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -186,7 +219,18 @@ tester.run(
     ],
     invalid: ["undefined", "void 0", "missing"].map((value) => ({
       code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});const missing=undefined;fields.map(field=><input key={${value}}/>);`,
-      errors: [{ messageId: "useFieldIdKey" as const }],
+      errors: [
+        {
+          messageId: "useFieldIdKey" as const,
+          suggestions: [
+            {
+              messageId: "useGeneratedKey" as const,
+              data: { item: "field", key: "id" },
+              output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({});const missing=undefined;fields.map(field=><input key={field.id}/>);`,
+            },
+          ],
+        },
+      ],
     })),
   },
 );
@@ -222,7 +266,18 @@ tester.run(
     invalid: [
       {
         code: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({__proto__:{keyName:'other'},keyName:'rowKey'});fields.map((field,index)=><input key={index}/>);`,
-        errors: [{ messageId: "useFieldIdKey" }],
+        errors: [
+          {
+            messageId: "useFieldIdKey",
+            suggestions: [
+              {
+                messageId: "useGeneratedKey",
+                data: { item: "field", key: "rowKey" },
+                output: `import {useFieldArray} from 'react-hook-form';const {fields}=useFieldArray({__proto__:{keyName:'other'},keyName:'rowKey'});fields.map((field,index)=><input key={field.rowKey}/>);`,
+              },
+            ],
+          },
+        ],
       },
     ],
   },

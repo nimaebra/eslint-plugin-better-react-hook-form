@@ -2,7 +2,7 @@
 
 📝 Disallow shouldUnregister: true on Controller/useController within a useFieldArray.
 
-💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the 🔒 `strict` config.
+💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: 🔒 `strict`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

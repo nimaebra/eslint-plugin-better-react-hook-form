@@ -9,10 +9,14 @@ type FunctionNode =
   | TSESTree.FunctionExpression
   | TSESTree.ArrowFunctionExpression;
 
-export default createRule<[], "avoidWatchInEventHandler">({
+export default createRule<
+  [],
+  "avoidWatchInEventHandler" | "replaceWithGetValues"
+>({
   name: "no-watch-in-event-handler",
   meta: {
     type: "suggestion",
+    hasSuggestions: true,
     docs: {
       description:
         "disallow calling watch() to read values inside event handlers, handleSubmit callbacks, or effects.",
@@ -23,6 +27,7 @@ export default createRule<[], "avoidWatchInEventHandler">({
     messages: {
       avoidWatchInEventHandler:
         "Avoid calling watch() inside {{context}}. Use getValues() (or handleSubmit's data argument) to read values without subscribing to re-renders.",
+      replaceWithGetValues: "Replace watch() with getValues().",
     },
   },
   defaultOptions: [],
@@ -77,9 +82,48 @@ export default createRule<[], "avoidWatchInEventHandler">({
       return null;
     }
 
+    function replacementTarget(
+      node: TSESTree.CallExpression,
+      watchBinding: ast.Origin,
+    ): TSESTree.Node | null {
+      const callee = ast.unwrap(node.callee);
+      if (
+        callee.type === "MemberExpression" &&
+        !callee.computed &&
+        callee.property.type === "Identifier" &&
+        callee.property.name === "watch"
+      ) {
+        return callee.property;
+      }
+      if (callee.type === "Identifier") {
+        const getValuesVar = ast.variableAt(code, callee, "getValues");
+        if (getValuesVar && ast.isStable(code, getValuesVar)) {
+          const def = getValuesVar.defs[0];
+          if (def?.type === "Variable" && def.node.init) {
+            const gvOrigin = ast.origin(code, def.node.init);
+            const path = ast.bindingPath(def.node.id, "getValues");
+            if (gvOrigin && path) {
+              const fullOrigin: ast.Origin = {
+                ...gvOrigin,
+                path: [...gvOrigin.path, ...path],
+              };
+              if (
+                ast.isFormMethod(fullOrigin, "getValues") &&
+                fullOrigin.call === watchBinding.call
+              ) {
+                return callee;
+              }
+            }
+          }
+        }
+      }
+      return null;
+    }
+
     return {
       CallExpression(node) {
-        if (!ast.isFormMethod(ast.origin(code, node.callee), "watch")) return;
+        const watchBinding = ast.origin(code, node.callee);
+        if (!ast.isFormMethod(watchBinding, "watch")) return;
         // Skip the deprecated watch(callback) overload handled by no-deprecated-watch-callback.
         const firstArg = node.arguments[0];
         if (
@@ -91,10 +135,21 @@ export default createRule<[], "avoidWatchInEventHandler">({
         }
         const restricted = enclosingRestrictedContext(node);
         if (!restricted) return;
+        const target = replacementTarget(node, watchBinding);
         context.report({
           node,
           messageId: "avoidWatchInEventHandler",
           data: { context: restricted },
+          suggest: target
+            ? [
+                {
+                  messageId: "replaceWithGetValues",
+                  fix(fixer) {
+                    return fixer.replaceText(target, "getValues");
+                  },
+                },
+              ]
+            : undefined,
         });
       },
     };

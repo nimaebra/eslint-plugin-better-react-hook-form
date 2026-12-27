@@ -3,10 +3,12 @@ import { Linter } from "eslint";
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 import parser from "@typescript-eslint/parser";
 import * as ast from "../../src/utils/bindings.js";
+import { setSourceSettings } from "../../src/utils/settings.js";
 
 function analyze<T>(
   code: string,
   inspect: (sourceCode: TSESLint.SourceCode, program: TSESTree.Program) => T,
+  settings?: Readonly<Record<string, unknown>>,
 ): T {
   let result!: T;
   const linter = new Linter();
@@ -15,6 +17,7 @@ function analyze<T>(
     [
       {
         files: ["**/*.tsx"],
+        ...(settings ? { settings } : {}),
         languageOptions: {
           parser,
           parserOptions: {
@@ -28,6 +31,10 @@ function analyze<T>(
             rules: {
               inspect: {
                 create(context) {
+                  setSourceSettings(
+                    context.sourceCode as unknown as TSESLint.SourceCode,
+                    context.settings,
+                  );
                   return {
                     Program(node: TSESTree.Program) {
                       result = inspect(
@@ -380,6 +387,152 @@ describe("bindings and static-value helpers", () => {
       chained: true,
       broken: null,
       strings: [null, "items", "users", null, null],
+    });
+  });
+
+  it("normalizes importSources and customHooks while ignoring shadows, reassignment, and type-only imports", () => {
+    const res = analyze(
+      `
+        import { useForm, FormProvider } from "@acme/forms";
+        import * as AcmeForms from "@acme/forms";
+        import type { useForm as TypeForm } from "@acme/forms";
+        import { useAppForm } from "./hooks";
+        import useDefaultForm from "./default-form";
+        function useLocalForm() { return {}; }
+        const useArrowForm = () => ({});
+        let useUnstableForm = () => ({});
+        useUnstableForm = () => ({});
+        const a = useForm();
+        const b = AcmeForms.useFormContext();
+        const c = useAppForm();
+        const d = useDefaultForm();
+        const e = useLocalForm();
+        const f = useArrowForm();
+        const g = useUnstableForm();
+        const view = <FormProvider />;
+        function shadowed(useAppForm) {
+          return useAppForm().register("x");
+        }
+        a.register("x");
+        b.setValue("x", "y");
+        c.register("x");
+        d.register("x");
+        e.register("x");
+        f.register("x");
+        g.register("x");
+        TypeForm;
+        function otherHelper() { return 1; }
+        otherHelper();
+      `,
+      (code, program) => {
+        const typeImport = (
+          (program.body[2] as TSESTree.ImportDeclaration)
+            .specifiers[0] as TSESTree.ImportSpecifier
+        ).local;
+        const view = (
+          (program.body[16] as TSESTree.VariableDeclaration).declarations[0]
+            .init as TSESTree.JSXElement
+        ).openingElement.name;
+        const shadowedFn = program.body[17] as TSESTree.FunctionDeclaration;
+        const shadowedCall = (
+          shadowedFn.body.body[0] as TSESTree.ReturnStatement
+        ).argument as TSESTree.CallExpression;
+        const calls = program.body
+          .slice(18, 25)
+          .map(
+            (s) =>
+              (
+                (s as TSESTree.ExpressionStatement)
+                  .expression as TSESTree.CallExpression
+              ).callee,
+          );
+        const helperCall = (program.body[27] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        return {
+          typeImport: ast.origin(code, typeImport),
+          formProvider: ast.isImport(
+            code,
+            view,
+            "react-hook-form",
+            "FormProvider",
+          ),
+          shadowed: ast.origin(code, shadowedCall.callee),
+          regA: ast.isFormMethod(ast.origin(code, calls[0]), "register"),
+          setB: ast.isFormMethod(ast.origin(code, calls[1]), "setValue"),
+          regC: ast.isFormMethod(ast.origin(code, calls[2]), "register"),
+          regD: ast.isFormMethod(ast.origin(code, calls[3]), "register"),
+          regE: ast.isFormMethod(ast.origin(code, calls[4]), "register"),
+          regF: ast.isFormMethod(ast.origin(code, calls[5]), "register"),
+          regG: ast.isFormMethod(ast.origin(code, calls[6]), "register"),
+          otherHelper: ast.origin(code, helperCall.callee),
+        };
+      },
+      {
+        "better-react-hook-form": {
+          importSources: ["@acme/forms"],
+          customHooks: {
+            useForm: [
+              "useAppForm",
+              "useDefaultForm",
+              "useLocalForm",
+              "useArrowForm",
+              "useUnstableForm",
+            ],
+          },
+        },
+      },
+    );
+
+    expect(res).toEqual({
+      typeImport: null,
+      formProvider: true,
+      shadowed: null,
+      regA: true,
+      setB: true,
+      regC: true,
+      regD: true,
+      regE: true,
+      regF: true,
+      regG: false,
+      otherHelper: null,
+    });
+  });
+
+  it("ignores customHooks mapping when importing from react-hook-form or importSources", () => {
+    const res = analyze(
+      `
+        import useDefaultFromRHF from "react-hook-form";
+        import { useOther } from "@acme/forms";
+        useDefaultFromRHF();
+        useOther();
+      `,
+      (code, program) => {
+        const c1 = (program.body[2] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        const c2 = (program.body[3] as TSESTree.ExpressionStatement)
+          .expression as TSESTree.CallExpression;
+        return {
+          defaultRHF: ast.origin(code, c1.callee),
+          otherFromSource: ast.origin(code, c2.callee),
+        };
+      },
+      {
+        "better-react-hook-form": {
+          importSources: ["@acme/forms"],
+          customHooks: {
+            useForm: ["useDefaultFromRHF", "useOther"],
+          },
+        },
+      },
+    );
+
+    expect(res.defaultRHF).toMatchObject({
+      source: "react-hook-form",
+      name: "default",
+    });
+    expect(res.otherFromSource).toMatchObject({
+      source: "react-hook-form",
+      name: "useOther",
     });
   });
 });

@@ -5,10 +5,11 @@ import { getReactHookFormVersion } from "../utils/settings.js";
 
 const CALLBACK_METHODS = new Set(["map", "flatMap"]);
 
-export default createRule<[], "useFieldIdKey">({
+export default createRule<[], "useFieldIdKey" | "useGeneratedKey">({
   name: "usefieldarray-require-field-id-key",
   meta: {
     type: "problem",
+    hasSuggestions: true,
     docs: {
       description:
         "require the generated field-array identifier as each row's key.",
@@ -19,6 +20,7 @@ export default createRule<[], "useFieldIdKey">({
     messages: {
       useFieldIdKey:
         "Use the generated {{item}}.{{key}} as the key for rows rendered from useFieldArray().fields.map().",
+      useGeneratedKey: "Use {{item}}.{{key}} as the key prop.",
     },
   },
   defaultOptions: [],
@@ -197,10 +199,38 @@ export default createRule<[], "useFieldIdKey">({
           const prop = ast.jsxProperty(code, element.openingElement, "key");
           if (!prop.known || (prop.value && !incorrectKey(prop.value)))
             continue;
+          const canSuggest =
+            param.type === "Identifier" &&
+            (!prop.node ||
+              (prop.node.type === "JSXAttribute" &&
+                prop.node.parent === element.openingElement));
           context.report({
             node: prop.node ?? element.openingElement,
             messageId: "useFieldIdKey",
             data: { item, key },
+            suggest: canSuggest
+              ? [
+                  {
+                    messageId: "useGeneratedKey",
+                    data: { item, key },
+                    fix(fixer) {
+                      if (prop.node) {
+                        return fixer.replaceText(
+                          prop.node,
+                          `key={${item}.${key}}`,
+                        );
+                      }
+                      const anchor =
+                        element.openingElement.typeArguments ??
+                        element.openingElement.name;
+                      return fixer.insertTextAfter(
+                        anchor,
+                        ` key={${item}.${key}}`,
+                      );
+                    },
+                  },
+                ]
+              : undefined,
           });
         }
       },

@@ -8,9 +8,11 @@ import {
   type SourceCode,
 } from "./ast.js";
 import { isStable } from "./stability.js";
+import { getSourceSettings } from "./settings.js";
 
 export {
   bindingPath,
+  functionReturnsJSX,
   outerExpression,
   propertyName,
   unwrap,
@@ -38,6 +40,7 @@ export function origin(
       return null;
     const nextSeen = new Set(seen).add(variable);
     const def = variable.defs[0];
+    const pluginSettings = getSourceSettings(code);
     if (def?.type === "ImportBinding") {
       const declaration = def.parent;
       if (
@@ -46,25 +49,57 @@ export function origin(
         def.node.type === "TSImportEqualsDeclaration"
       )
         return null;
+      const rawSource = declaration.source.value;
+      const normalizedSource = pluginSettings.importSources.has(rawSource)
+        ? "react-hook-form"
+        : rawSource;
       if (def.node.type === "ImportNamespaceSpecifier")
-        return { source: declaration.source.value, name: "*", path: [] };
-      if (def.node.type === "ImportDefaultSpecifier")
+        return { source: normalizedSource, name: "*", path: [] };
+      if (def.node.type === "ImportDefaultSpecifier") {
+        const customTarget =
+          normalizedSource === "react-hook-form"
+            ? undefined
+            : pluginSettings.customHooks.get(node.name);
+        if (customTarget)
+          return { source: "react-hook-form", name: customTarget, path: [] };
         return {
-          source: declaration.source.value,
-          name: declaration.source.value === "react" ? "*" : "default",
+          source: normalizedSource,
+          name: normalizedSource === "react" ? "*" : "default",
           path: [],
         };
+      }
       if (def.node.importKind === "type") return null;
+      const importedName = propertyName(def.node.imported) ?? "";
+      const customTarget =
+        normalizedSource === "react-hook-form"
+          ? undefined
+          : pluginSettings.customHooks.get(importedName);
+      if (customTarget)
+        return { source: "react-hook-form", name: customTarget, path: [] };
       return {
-        source: declaration.source.value,
-        name: propertyName(def.node.imported) ?? "",
+        source: normalizedSource,
+        name: importedName,
         path: [],
       };
+    }
+    if (def?.type === "FunctionName") {
+      const customTarget = pluginSettings.customHooks.get(node.name);
+      if (customTarget)
+        return { source: "react-hook-form", name: customTarget, path: [] };
+      return null;
     }
     if (def?.type === "Variable" && def.node.init) {
       const base = origin(code, def.node.init, nextSeen);
       const path = bindingPath(def.node.id, node.name);
-      if (!base || !path) return null;
+      if (!base) {
+        if (def.node.id.type === "Identifier") {
+          const customTarget = pluginSettings.customHooks.get(node.name);
+          if (customTarget)
+            return { source: "react-hook-form", name: customTarget, path: [] };
+        }
+        return null;
+      }
+      if (!path) return null;
       if (base.name === "*" && !base.call && path.length)
         return { ...base, name: path[0], path: path.slice(1) };
       return { ...base, path: [...base.path, ...path] };

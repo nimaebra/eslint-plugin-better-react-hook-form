@@ -2,7 +2,7 @@
 
 📝 Disallow duplicate field arrays for the same name and control.
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

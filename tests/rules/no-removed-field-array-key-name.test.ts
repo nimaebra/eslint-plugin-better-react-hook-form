@@ -47,14 +47,80 @@ ruleTester.run("no-removed-field-array-key-name", rule, {
              function Form() {
                return useFieldArray({ name: "items", keyName: "customId" });
              }`,
-      errors: [{ messageId: "removedKeyName" }],
+      errors: [
+        {
+          messageId: "removedKeyName",
+          suggestions: [
+            {
+              messageId: "removeKeyName",
+              output: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({ name: "items" });
+             }`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({ keyName: "customId", name: "items" });
+             }`,
+      errors: [
+        {
+          messageId: "removedKeyName",
+          suggestions: [
+            {
+              messageId: "removeKeyName",
+              output: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({  name: "items" });
+             }`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({ keyName: "customId" });
+             }`,
+      errors: [
+        {
+          messageId: "removedKeyName",
+          suggestions: [
+            {
+              messageId: "removeKeyName",
+              output: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({  });
+             }`,
+            },
+          ],
+        },
+      ],
     },
     {
       code: `import { useFieldArray } from "react-hook-form";
              function Form() {
                return useFieldArray({ name: "items", ["keyName"]: "id" });
              }`,
-      errors: [{ messageId: "removedKeyName" }],
+      errors: [
+        {
+          messageId: "removedKeyName",
+          suggestions: [
+            {
+              messageId: "removeKeyName",
+              output: `import { useFieldArray } from "react-hook-form";
+             function Form() {
+               return useFieldArray({ name: "items" });
+             }`,
+            },
+          ],
+        },
+      ],
     },
     {
       code: `import { useFieldArray } from "react-hook-form";

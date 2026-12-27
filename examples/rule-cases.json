@@ -76,8 +76,8 @@
     "invalid": "import {useForm} from 'react-hook-form';const form=useForm({resolver:myResolver,validate:myValidate});"
   },
   "no-conditional-formstate-read": {
-    "valid": "import {useForm} from 'react-hook-form';function Form(){const {formState:{isDirty,isValid}}=useForm();return <button disabled={!isDirty||!isValid}/>;}",
-    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {formState}=useForm();return <button disabled={!formState.isDirty||!formState.isValid}/>;}"
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {formState:{isDirty,isValid}}=useForm({mode:'onChange'});return <button disabled={!isDirty||!isValid}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {formState}=useForm({mode:'onChange'});return <button disabled={!formState.isDirty||!formState.isValid}/>;}"
   },
   "no-should-unregister-in-field-array": {
     "valid": "import {Controller,useFieldArray} from 'react-hook-form';function Form(){const {fields}=useFieldArray({name:'items'});return fields.map((f,i)=><Controller key={f.id} name={`items.${i}.name`} render={({field})=><input {...field}/>}/>);}",
@@ -134,5 +134,25 @@
   "no-form-provider-methods-prop": {
     "valid": "import {FormProvider,useForm} from 'react-hook-form';function Form(){const methods=useForm();return <FormProvider {...methods}><form/></FormProvider>;}",
     "invalid": "import {FormProvider,useForm} from 'react-hook-form';function Form(){const methods=useForm();return <FormProvider methods={methods}><form/></FormProvider>;}"
+  },
+  "no-controller-prop-override": {
+    "valid": "import {Controller} from 'react-hook-form';const view=<Controller name='email' render={({field})=><input {...field}/>}/>;",
+    "invalid": "import {Controller} from 'react-hook-form';const view=<Controller name='email' render={({field})=><input {...field} onChange={()=>{}}/>}/>;"
+  },
+  "no-get-values-in-render": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {getValues}=useForm();return <button onClick={()=>getValues('email')}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {getValues}=useForm();return <div>{getValues('email')}</div>;}"
+  },
+  "no-is-valid-with-on-submit": {
+    "valid": "import {useForm} from 'react-hook-form';function Form(){const {formState:{isValid}}=useForm({mode:'onChange'});return <button disabled={!isValid}/>;}",
+    "invalid": "import {useForm} from 'react-hook-form';function Form(){const {formState:{isValid}}=useForm();return <button disabled={!isValid}/>;}"
+  },
+  "no-deprecated-devtools-import": {
+    "valid": "import {DevTool} from 'react-hook-form/devtools';export {DevTool};",
+    "invalid": "import {DevTool} from '@hookform/devtools';export {DevTool};"
+  },
+  "no-bare-use-watch": {
+    "valid": "import {useWatch} from 'react-hook-form';function Form(){return useWatch({name:'email'});}",
+    "invalid": "import {useWatch} from 'react-hook-form';function Form(){return useWatch();}"
   }
 }

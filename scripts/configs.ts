@@ -9,10 +9,10 @@ const content = await prettier.format(
     "",
     "All presets are ESLint 10 flat-config arrays exposed on both `plugin.flatConfigs` and `plugin.configs`.",
     "",
-    '`recommended` targets React Hook Form v7 correctness. `strict` adds subscription, lifecycle, and sequencing warnings on top of `recommended`. `recommendedV8` targets React Hook Form v8 (sets `settings["better-react-hook-form"].reactHookFormVersion` to `"8"`, enables the three v8 migration rules, and escalates `no-deprecated-watch-callback` to an error). `all` enables every rule as an error.',
+    '`recommended` targets React Hook Form v7 correctness. `strict` adds subscription, lifecycle, and sequencing warnings on top of `recommended`. `recommendedV8` targets React Hook Form v8 (sets `settings["better-react-hook-form"].reactHookFormVersion` to `"8"`, enables the three v8 migration rules, and escalates `no-deprecated-watch-callback` to an error). `strictV8` combines `recommendedV8` with `strict`\'s subscription, lifecycle, and sequencing warnings. `all` enables every rule as an error.',
     "",
-    "| Rule | recommended | strict | all | recommendedV8 |",
-    "| :--- | :--- | :--- | :--- | :--- |",
+    `| Rule | ${presetNames.join(" | ")} |`,
+    `| :--- | ${presetNames.map(() => ":---").join(" | ")} |`,
     ...[...ruleRegistry]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map(

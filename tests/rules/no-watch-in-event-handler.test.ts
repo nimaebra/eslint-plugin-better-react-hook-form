@@ -76,6 +76,27 @@ tester.run("no-watch-in-event-handler", rule, {
         {
           messageId: "avoidWatchInEventHandler",
           data: { context: "an effect callback" },
+          suggestions: [
+            {
+              messageId: "replaceWithGetValues",
+              output: `import { useLayoutEffect } from "react"; import * as RHF from "react-hook-form"; function F() { const form = RHF.useForm(); useLayoutEffect(() => { form.getValues(["a", "b"]); }, [form.watch]); return null; }`,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      code: `import { useForm } from "react-hook-form"; function F() { const { watch, getValues } = useForm(); return <button onClick={() => console.log(watch("email"))} />; }`,
+      errors: [
+        {
+          messageId: "avoidWatchInEventHandler",
+          data: { context: "a 'onClick' handler" },
+          suggestions: [
+            {
+              messageId: "replaceWithGetValues",
+              output: `import { useForm } from "react-hook-form"; function F() { const { watch, getValues } = useForm(); return <button onClick={() => console.log(getValues("email"))} />; }`,
+            },
+          ],
         },
       ],
     },

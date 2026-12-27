@@ -2,7 +2,7 @@
 
 📝 Disallow consecutive actions on the same field array.
 
-💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the 🔒 `strict` config.
+💼⚠️ This rule is enabled in the 🌐 `all` config. This rule _warns_ in the following configs: 🔒 `strict`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

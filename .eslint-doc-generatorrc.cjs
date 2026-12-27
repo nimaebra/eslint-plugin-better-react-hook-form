@@ -5,6 +5,7 @@ module.exports = {
   configEmoji: [
     ["recommended", "✅"],
     ["recommendedV8", "8️⃣"],
+    ["strictV8", "🛡️"],
   ],
   postprocess: async (content, path) => {
     if (!path.endsWith(".md")) {

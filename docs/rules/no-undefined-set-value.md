@@ -2,7 +2,7 @@
 
 📝 Require a defined value argument for setValue().
 
-💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`.
+💼 This rule is enabled in the following configs: 🌐 `all`, ✅ `recommended`, 8️⃣ `recommendedV8`, 🔒 `strict`, 🛡️ `strictV8`.
 
 <!-- end auto-generated rule header -->
 

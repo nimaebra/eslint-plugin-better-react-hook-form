@@ -43,6 +43,11 @@ import noDirectFieldsMutation from "./no-direct-fields-mutation.js";
 import noWatchInEventHandler from "./no-watch-in-event-handler.js";
 import noSetValueWholeFieldArray from "./no-set-value-whole-field-array.js";
 import noFormProviderMethodsProp from "./no-form-provider-methods-prop.js";
+import noControllerPropOverride from "./no-controller-prop-override.js";
+import noGetValuesInRender from "./no-get-values-in-render.js";
+import noIsValidWithOnSubmit from "./no-is-valid-with-on-submit.js";
+import noDeprecatedDevtoolsImport from "./no-deprecated-devtools-import.js";
+import noBareUseWatch from "./no-bare-use-watch.js";
 
 export const ruleRegistry: readonly RuleRegistryEntry[] = [
   {
@@ -185,6 +190,26 @@ export const ruleRegistry: readonly RuleRegistryEntry[] = [
     name: "no-form-provider-methods-prop",
     rule: noFormProviderMethodsProp,
   },
+  {
+    name: "no-controller-prop-override",
+    rule: noControllerPropOverride,
+  },
+  {
+    name: "no-get-values-in-render",
+    rule: noGetValuesInRender,
+  },
+  {
+    name: "no-is-valid-with-on-submit",
+    rule: noIsValidWithOnSubmit,
+  },
+  {
+    name: "no-deprecated-devtools-import",
+    rule: noDeprecatedDevtoolsImport,
+  },
+  {
+    name: "no-bare-use-watch",
+    rule: noBareUseWatch,
+  },
 ];
 export const rules = Object.fromEntries(
   ruleRegistry.map((entry) => [entry.name, entry.rule]),
@@ -197,8 +222,10 @@ export function presetRules(preset: PresetName) {
           ? "error"
           : preset === "recommendedV8"
             ? (entry.recommendedV8 ?? entry.recommended)
-            : (entry.recommended ??
-              (preset === "strict" ? entry.strict : undefined));
+            : preset === "strictV8"
+              ? (entry.recommendedV8 ?? entry.recommended ?? entry.strict)
+              : (entry.recommended ??
+                (preset === "strict" ? entry.strict : undefined));
       return severity
         ? [[`better-react-hook-form/${entry.name}`, severity]]
         : [];

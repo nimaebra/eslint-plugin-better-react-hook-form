@@ -2,7 +2,7 @@
 
 📝 Disallow the deprecated watch(callback) overload and prefer subscribe().
 
-💼⚠️ This rule is enabled in the following configs: 🌐 `all`, 8️⃣ `recommendedV8`. This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
+💼⚠️ This rule is enabled in the following configs: 🌐 `all`, 8️⃣ `recommendedV8`, 🛡️ `strictV8`. This rule _warns_ in the following configs: ✅ `recommended`, 🔒 `strict`.
 
 <!-- end auto-generated rule header -->
 

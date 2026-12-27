@@ -140,19 +140,20 @@ const cjs=require('${pkg.name}');
 assert.equal(cjs.default.meta.version,plugin.meta.version);
 assert.deepEqual(Object.keys(cjs.rules),Object.keys(rules));
 assert.deepEqual(Object.keys(fixtures).sort(),Object.keys(rules).sort());
-for(const preset of ['recommended','strict','all','recommendedV8']){
+for(const preset of ['recommended','strict','all','recommendedV8','strictV8']){
  for(const extension of ['jsx','tsx']){
   const eslint=new ESLint({overrideConfigFile:true,overrideConfig:[...flatConfigs[preset],{files:['**/*.'+extension],languageOptions:{...(extension==='tsx'?{parser}:{}),parserOptions:{ecmaFeatures:{jsx:true}}}}]});
+  const isV8Preset=preset==='recommendedV8'||preset==='strictV8';
   for(const [name,fixture] of Object.entries(fixtures)){
-   if(preset==='recommendedV8'&&name==='usefieldarray-require-field-id-key'){
+   if(isV8Preset&&name==='usefieldarray-require-field-id-key'){
     const [v8Valid]=await eslint.lintText(fixture.valid.replace('field.id','field.key'),{filePath:'valid.'+extension});
     assert.deepEqual(v8Valid.messages,[],preset+' valid '+name);
     const [v8Invalid]=await eslint.lintText(fixture.valid,{filePath:'invalid.'+extension});
     assert.deepEqual(v8Invalid.messages.map(({ruleId,severity})=>({ruleId,severity})),[{ruleId:'better-react-hook-form/'+name,severity:2}],preset+' invalid '+name);
     continue;
    }
-   const validCode=preset==='recommendedV8'&&name==='no-should-unregister-in-field-array'?fixture.valid.replace('f.id','f.key'):fixture.valid;
-   const invalidCode=preset==='recommendedV8'&&name==='no-should-unregister-in-field-array'?fixture.invalid.replace('f.id','f.key'):fixture.invalid;
+   const validCode=isV8Preset&&name==='no-should-unregister-in-field-array'?fixture.valid.replace('f.id','f.key'):fixture.valid;
+   const invalidCode=isV8Preset&&name==='no-should-unregister-in-field-array'?fixture.invalid.replace('f.id','f.key'):fixture.invalid;
    const [valid]=await eslint.lintText(validCode,{filePath:'valid.'+extension});
    assert.deepEqual(valid.messages,[],preset+' valid '+name);
    const [invalid]=await eslint.lintText(invalidCode,{filePath:'invalid.'+extension});
@@ -177,7 +178,7 @@ console.log('ESM/CJS, all rules/presets, JSX/TSX and recommendedV8 consumer chec
 `,
   );
   run(process.execPath, ["smoke.mjs"]);
-  const types = `import plugin,{flatConfigs,configs,rules} from '${pkg.name}';\nimport type {ESLint,Linter} from 'eslint';\nconst p:ESLint.Plugin=plugin;\nconst c:Linter.Config[]=configs.recommended;\nconst f:Linter.Config[]=flatConfigs.recommended;\nconst v8:Linter.Config[]=flatConfigs.recommendedV8;\nvoid [p,c,f,v8,rules];\n`;
+  const types = `import plugin,{flatConfigs,configs,rules} from '${pkg.name}';\nimport type {ESLint,Linter} from 'eslint';\nconst p:ESLint.Plugin=plugin;\nconst c:Linter.Config[]=configs.recommended;\nconst f:Linter.Config[]=flatConfigs.recommended;\nconst v8:Linter.Config[]=flatConfigs.recommendedV8;\nconst sv8:Linter.Config[]=flatConfigs.strictV8;\nvoid [p,c,f,v8,sv8,rules];\n`;
   for (const extension of ["mts", "cts"])
     writeFileSync(join(directory, `consumer.${extension}`), types);
   run(process.execPath, [

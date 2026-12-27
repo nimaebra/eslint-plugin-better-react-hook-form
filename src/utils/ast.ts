@@ -2,6 +2,76 @@ import type { TSESLint, TSESTree } from "@typescript-eslint/utils";
 
 export type SourceCode = TSESLint.SourceCode;
 
+function containsJSX(node: TSESTree.Node): boolean {
+  if (node.type === "JSXElement" || node.type === "JSXFragment") return true;
+  if (
+    node.type === "FunctionDeclaration" ||
+    node.type === "FunctionExpression" ||
+    node.type === "ArrowFunctionExpression"
+  )
+    return false;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "parent" || !value || typeof value !== "object") continue;
+    if (Array.isArray(value)) {
+      if (
+        value.some(
+          (item) =>
+            item &&
+            typeof item === "object" &&
+            "type" in item &&
+            containsJSX(item as TSESTree.Node),
+        )
+      )
+        return true;
+    } else if ("type" in value && containsJSX(value as TSESTree.Node)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function bodyReturnsJSX(node: TSESTree.Node): boolean {
+  if (
+    node.type === "FunctionDeclaration" ||
+    node.type === "FunctionExpression" ||
+    node.type === "ArrowFunctionExpression"
+  )
+    return false;
+  if (node.type === "ReturnStatement") {
+    return !!node.argument && containsJSX(node.argument);
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "parent" || !value || typeof value !== "object") continue;
+    if (Array.isArray(value)) {
+      if (
+        value.some(
+          (item) =>
+            item &&
+            typeof item === "object" &&
+            "type" in item &&
+            bodyReturnsJSX(item as TSESTree.Node),
+        )
+      )
+        return true;
+    } else if ("type" in value && bodyReturnsJSX(value as TSESTree.Node)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function functionReturnsJSX(
+  fn:
+    | TSESTree.FunctionDeclaration
+    | TSESTree.FunctionExpression
+    | TSESTree.ArrowFunctionExpression,
+): boolean {
+  if (fn.body.type === "BlockStatement") {
+    return fn.body.body.some((stmt) => bodyReturnsJSX(stmt));
+  }
+  return containsJSX(fn.body);
+}
+
 export function unwrap(node: TSESTree.Node): TSESTree.Node {
   while (
     node.type === "TSAsExpression" ||

@@ -1,10 +1,33 @@
+import type { TSESTree } from "@typescript-eslint/utils";
 import { createRule } from "../utils/createRule.js";
 import * as ast from "../utils/bindings.js";
 
-export default createRule<[], "unawaitedTrigger">({
+function nearestFunction(
+  node: TSESTree.Node,
+):
+  | TSESTree.FunctionDeclaration
+  | TSESTree.FunctionExpression
+  | TSESTree.ArrowFunctionExpression
+  | null {
+  let current = node.parent;
+  while (current) {
+    if (
+      current.type === "FunctionDeclaration" ||
+      current.type === "FunctionExpression" ||
+      current.type === "ArrowFunctionExpression"
+    ) {
+      return current;
+    }
+    current = current.parent;
+  }
+  return null;
+}
+
+export default createRule<[], "unawaitedTrigger" | "addAwait">({
   name: "no-unawaited-trigger",
   meta: {
     type: "problem",
+    hasSuggestions: true,
     docs: {
       description:
         "disallow using the Promise returned by trigger() directly as a boolean condition.",
@@ -15,6 +38,7 @@ export default createRule<[], "unawaitedTrigger">({
     messages: {
       unawaitedTrigger:
         "trigger() returns a Promise<boolean>, which is always truthy. Await it or handle it with .then() before testing its result.",
+      addAwait: "Await the Promise returned by trigger().",
     },
   },
   defaultOptions: [],
@@ -45,7 +69,22 @@ export default createRule<[], "unawaitedTrigger">({
           parent.left === outer;
 
         if (isConditionTest || isNegated || isLogicalLeft) {
-          context.report({ node, messageId: "unawaitedTrigger" });
+          const canAwait =
+            outer === node && nearestFunction(node)?.async === true;
+          context.report({
+            node,
+            messageId: "unawaitedTrigger",
+            suggest: canAwait
+              ? [
+                  {
+                    messageId: "addAwait",
+                    fix(fixer) {
+                      return fixer.insertTextBefore(node, "await ");
+                    },
+                  },
+                ]
+              : undefined,
+          });
         }
       },
     };
